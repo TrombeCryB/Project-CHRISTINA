@@ -1,0 +1,14 @@
+# Changelog — Project CHRISTINA
+
+## v1.0.1 (2026-12-14)
+- Rewrote all 32 Makise Kurisu voice lines into authentic Steins;Gate Japanese (`仮説と検証`, `助手・クリスティーナ・ザ・ゾンビ`, `べ、別にアンタのために…`, `ドクペ`, `アマデウス紅莉栖`, `ぬるぽ→ガッ！`) and re-synthesized all 32 clips in Japanese via Colab `starrydark/Makise_Kurisu_Qwen3_TTS`.
+- Updated anime speech bubble to display authentic Japanese lines prominently with a subtle muted Chinese translation gloss, and defaulted Live Colab TTS to `Japanese`.
+
+## v1.0.0 (2026-12-14)
+- **Stage A**: Audited `BongoCat`, `Project AIRI`, `Open-LLM-VTuber`, `Hermes Live2D`, and `PSD2Live` (v3.13.2). Indexed all 24 original & upscaled reference files without overwriting originals.
+- **Stage B**: Generated unique Master Character (`Master_Front_Default.png`), 1024×1024 HD Head (`Master_Head_HD.png`), occlusion-completed blank bald face (`Plate_Head_BaldBlank_Face.png`), isolated front hair (`Plate_Head_FrontHair_Isolated.png`), occlusion-completed back hair (`Plate_BackHair_Isolated.png`), occlusion-completed under-jacket body (`Plate_Body_UnderJacket_Default.png`), and pixel-locked skins (`Skin_01_LabCoat`, `Skin_02_Maid`, `Skin_03_Swimsuit`) via Nano Banana 3; registered & Master-Head-unified `Skin_04_Winter`, `Skin_05_SERN`, `Skin_06_Pajamas`, and `Skin_07_EveningDress` from user reference sheets after Nano Banana 3 5-hour quota limit.
+- **Stage C**: Decomposed 28 shared HD head layers + multi-segment back hair + per-skin semantic body/outfit layers + 7 independent props; generated and verified 11 editable RGB sRGB layered `.psd` files via `ag-psd` and `psd-tools`.
+- **Stage D & E**: Auto-rigged all 8 skins using `PSD2Live 3.13.2` into genuine `.cmo3`, `.can3`, `.moc3`, `.model3.json`, `.physics3.json` (16 pendulum physics groups), `.cdi3.json` (79 parameters), 20× `.exp3.json`, 5× `.motion3.json`, and compressed MIT `.p2lrt` WebGL rigs. Executed visual parameter sweeps and fixed neutral expression-overlay visibility, neck collar clipping, green tip despill, and SERN white-coat alpha integrity.
+- **Colab Kurisu TTS**: Synthesized, loudness-normalized (-16 LUFS), and RMS-indexed 32 Makise Kurisu voice clips (`kurisu`, `amadeus`, `phone`; Chinese & Japanese) directly from the user's running Colab `starrydark/Makise_Kurisu_Qwen3_TTS` GPU session.
+- **Stage F, G, H**: Built Electron + React + TypeScript + MIT WebGL `P2LPlayer` desktop pet with transparent click-through window, global cursor gaze tracking, 8-skin hot-swap with GPU cleanup, 20+ blendable expressions, 19 motions, 7 props, hierarchical state machine, real-time Web Audio lip-sync, optional live Colab TTS bridge, and authenticated `127.0.0.1` HTTP + WebSocket Agent API.
+- **Stage I & J**: Passed 100% asset integrity audit, Vitest engine & API suites, live Electron Playwright visual/API/100× skin-swap/1000× expression-motion stress tests, and packaged macOS Apple Silicon deliverables + full archive.

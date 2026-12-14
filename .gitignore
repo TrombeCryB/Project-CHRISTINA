@@ -1,0 +1,32 @@
+# Dependencies & build caches
+node_modules/
+**/node_modules/
+.DS_Store
+**/.DS_Store
+*.log
+__pycache__/
+**/__pycache__/
+
+# Built Electron artifacts & huge packaged archives (reproducible via pnpm build / pnpm package:mac)
+07_Desktop_App/dist/
+07_Desktop_App/dist-electron/
+10_Deliverables/
+
+# Downloaded third-party macOS desktop binary & temporary MCP staging stores
+08_Automation/tools/PSD2Live.app/
+08_Automation/p2l_mcp_store/
+08_Automation/p2l_mcp_stage/
+
+# Stale v1.0.0 legacy directories & duplicate raw copies (latest assets live in 04_Master_PSD/, 05_Live2D_Models/, 07_Desktop_App/public/)
+04_PSD/
+05_Cubism_Project/
+06_Runtime_Models/Skin_*/
+06_Runtime_Models/voices/wav/
+05_Live2D_Models/*/*.cmo3
+09_QA_Report/live2d_renders/
+09_QA_Report/debug_*.png
+
+# Local secrets & user runtime tokens (never commit)
+.env
+.env.local
+api_token

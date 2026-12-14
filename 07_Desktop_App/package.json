@@ -1,0 +1,78 @@
+{
+  "name": "project-christina-desktop-pet",
+  "version": "1.0.0",
+  "description": "Project CHRISTINA — Makise Kurisu Multi-Skin Live2D Desktop Companion with Qwen3-TTS Voice & Agent API",
+  "main": "dist-electron/main.cjs",
+  "author": "Project CHRISTINA",
+  "license": "MIT",
+  "scripts": {
+    "dev:renderer": "vite",
+    "build:renderer": "vite build",
+    "build:electron": "esbuild electron/main.ts --bundle --platform=node --format=cjs --external:electron --outfile=dist-electron/main.cjs && esbuild electron/preload.ts --bundle --platform=node --format=cjs --external:electron --outfile=dist-electron/preload.cjs",
+    "build": "tsc --noEmit && pnpm build:renderer && pnpm build:electron",
+    "start": "pnpm build && electron .",
+    "test": "vitest run",
+    "package:mac": "pnpm build && electron-builder --mac dmg zip --arm64",
+    "package:win": "pnpm build && electron-builder --win nsis --x64"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "ws": "^8.18.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/ws": "^8.5.14",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.25.1",
+    "playwright-core": "^1.51.1",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.2",
+    "vitest": "^3.0.9"
+  },
+  "build": {
+    "appId": "org.steinsgate.project-christina",
+    "productName": "Project CHRISTINA - Makise Kurisu",
+    "directories": {
+      "output": "../10_Deliverables/electron-dist"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.entertainment",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "identity": null
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
+  }
+}

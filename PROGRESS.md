@@ -1,0 +1,11 @@
+# Project CHRISTINA — Execution Progress
+
+- [x] **Stage A**: Environment check, reference asset inventory, repo research (`BongoCat`, `Project AIRI`, `Open-LLM-VTuber`, `Hermes Live2D`, `PSD2Live`), Colab TTS verification (`starrydark/Makise_Kurisu_Qwen3_TTS`), `PSD2Live 3.13.2` macOS ARM64 acquisition.
+- [x] **Stage B**: Unique Master Character (`Master_Front_Default.png`), 1024×1024 HD Head (`Master_Head_HD.png`), Turnarounds, occlusion-completed plates.
+- [x] **Stage C**: Semantic RGBA layer decomposition with occlusion completion (28 shared HD head layers, multi-segment back hair, per-skin body/outfit layers, 7 independent props) & 11 validated editable RGB sRGB layered `.psd` files.
+- [x] **Stage D**: Authentic Live2D auto-rigging via `PSD2Live 3.13.2` for all 8 skins -> `.cmo3`, `.can3`, `.moc3`, `.model3.json`, `.physics3.json` (16 groups), `.cdi3.json` (79 params), 20× `.exp3.json`, 5× `.motion3.json`, 4096×4096 Texture Atlas, and compressed MIT `.p2lrt`.
+- [x] **Stage E**: Live2D parameter sweeps & visual inspection (`Skin_00_Default_param_sweep_final.png`, `live_8_skins_montage.png`, `live_showcases_montage.png`) with edge/mask/neutral-pose fixes verified.
+- [x] **Colab Voice Integration**: Synthesized, normalized (-16 LUFS), and lip-sync-indexed all 32 Makise Kurisu voices (`kurisu`, `amadeus`, `phone`; Chinese & Japanese) directly from the user's running Colab Qwen3-TTS model, plus live Colab TTS bridge.
+- [x] **Stage F, G, H**: Full Electron + React + TypeScript + MIT WebGL `P2LPlayer` transparent click-through desktop pet with 8 hot-swap skins, 20+ blendable expressions, 19 motions, 7 props, hierarchical state machine, global gaze tracking, system tray, shortcuts, persistence, and authenticated `127.0.0.1` HTTP + WebSocket Agent API.
+- [x] **Stage I**: Automated asset audit (0 failures), Vitest suite (7/7 PASS), real Electron Playwright E2E + 11/11 HTTP API + 100× WebGL skin-swap (0.00 MB heap growth, 82 ms avg) + 1000× expression/motion stress tests. *(8-hour soak test explicitly marked NOT RUN per Section 20.)*
+- [x] **Stage J**: Packaged macOS Apple Silicon `.dmg` & `.zip` via `electron-builder`, generated final `ASSET_MANIFEST.json`, `QA_TEST_REPORT.md`, and complete project archive ZIP.

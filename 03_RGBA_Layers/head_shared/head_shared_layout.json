@@ -1,0 +1,458 @@
+{
+  "format": "psd2live-layout",
+  "version": 1,
+  "canvas": {
+    "width": 1024,
+    "height": 1024
+  },
+  "layers": [
+    {
+      "name": "neck",
+      "image": {
+        "path": "neck.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": true
+    },
+    {
+      "name": "ear_r",
+      "image": {
+        "path": "ear_r.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": true
+    },
+    {
+      "name": "ear_l",
+      "image": {
+        "path": "ear_l.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": true
+    },
+    {
+      "name": "face",
+      "image": {
+        "path": "face.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": true
+    },
+    {
+      "name": "facedetail_blush",
+      "image": {
+        "path": "facedetail_blush.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": false
+    },
+    {
+      "name": "facedetail_gloom",
+      "image": {
+        "path": "facedetail_gloom.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": false
+    },
+    {
+      "name": "nose",
+      "image": {
+        "path": "nose.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": true
+    },
+    {
+      "name": "eyewhite_r",
+      "image": {
+        "path": "eyewhite_r.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": true
+    },
+    {
+      "name": "eyewhite_l",
+      "image": {
+        "path": "eyewhite_l.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": true
+    },
+    {
+      "name": "irides_r",
+      "image": {
+        "path": "irides_r.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": true
+    },
+    {
+      "name": "irides_l",
+      "image": {
+        "path": "irides_l.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": true
+    },
+    {
+      "name": "eyelash_r",
+      "image": {
+        "path": "eyelash_r.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": true
+    },
+    {
+      "name": "eyelash_l",
+      "image": {
+        "path": "eyelash_l.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": true
+    },
+    {
+      "name": "eye_close_r",
+      "image": {
+        "path": "eye_close_r.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": false
+    },
+    {
+      "name": "eye_close_l",
+      "image": {
+        "path": "eye_close_l.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": false
+    },
+    {
+      "name": "eyebrow_r",
+      "image": {
+        "path": "eyebrow_r.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": true
+    },
+    {
+      "name": "eyebrow_l",
+      "image": {
+        "path": "eyebrow_l.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": true
+    },
+    {
+      "name": "mouth_open",
+      "image": {
+        "path": "mouth_open.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": false
+    },
+    {
+      "name": "tooth_t",
+      "image": {
+        "path": "tooth_t.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": false
+    },
+    {
+      "name": "tooth_b",
+      "image": {
+        "path": "tooth_b.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": false
+    },
+    {
+      "name": "tongue",
+      "image": {
+        "path": "tongue.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": false
+    },
+    {
+      "name": "mouth_close",
+      "image": {
+        "path": "mouth_close.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": true
+    },
+    {
+      "name": "facedetail_tears",
+      "image": {
+        "path": "facedetail_tears.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": false
+    },
+    {
+      "name": "facedetail_sweat",
+      "image": {
+        "path": "facedetail_sweat.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": false
+    },
+    {
+      "name": "front_hair_shadow",
+      "image": {
+        "path": "front_hair_shadow.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": true
+    },
+    {
+      "name": "front_hair_side_r",
+      "image": {
+        "path": "front_hair_side_r.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": true
+    },
+    {
+      "name": "front_hair_side_l",
+      "image": {
+        "path": "front_hair_side_l.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": true
+    },
+    {
+      "name": "front_hair_bangs",
+      "image": {
+        "path": "front_hair_bangs.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 1024
+      },
+      "group": "head_shared",
+      "visible": true
+    }
+  ]
+}

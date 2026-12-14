@@ -1,0 +1,291 @@
+{
+  "psd": [
+    {
+      "file": "Kurisu_Head_Shared.psd",
+      "size": [
+        1024,
+        1024
+      ],
+      "color_mode": "3",
+      "depth": 8,
+      "art_layers": 28,
+      "bytes": 2906748,
+      "ok": true
+    },
+    {
+      "file": "Kurisu_Master.psd",
+      "size": [
+        1664,
+        2496
+      ],
+      "color_mode": "3",
+      "depth": 8,
+      "art_layers": 46,
+      "bytes": 8846457,
+      "ok": true
+    },
+    {
+      "file": "Kurisu_Props.psd",
+      "size": [
+        1600,
+        1200
+      ],
+      "color_mode": "3",
+      "depth": 8,
+      "art_layers": 7,
+      "bytes": 1757597,
+      "ok": true
+    },
+    {
+      "file": "Skin_00_Default.psd",
+      "size": [
+        1664,
+        2496
+      ],
+      "color_mode": "3",
+      "depth": 8,
+      "art_layers": 46,
+      "bytes": 8846457,
+      "ok": true
+    },
+    {
+      "file": "Skin_01_LabCoat.psd",
+      "size": [
+        1664,
+        2496
+      ],
+      "color_mode": "3",
+      "depth": 8,
+      "art_layers": 45,
+      "bytes": 10577194,
+      "ok": true
+    },
+    {
+      "file": "Skin_02_Maid.psd",
+      "size": [
+        1664,
+        2496
+      ],
+      "color_mode": "3",
+      "depth": 8,
+      "art_layers": 44,
+      "bytes": 8651363,
+      "ok": true
+    },
+    {
+      "file": "Skin_03_Swimsuit.psd",
+      "size": [
+        1664,
+        2496
+      ],
+      "color_mode": "3",
+      "depth": 8,
+      "art_layers": 43,
+      "bytes": 7481752,
+      "ok": true
+    },
+    {
+      "file": "Skin_04_Winter.psd",
+      "size": [
+        1664,
+        2496
+      ],
+      "color_mode": "3",
+      "depth": 8,
+      "art_layers": 44,
+      "bytes": 9310512,
+      "ok": true
+    },
+    {
+      "file": "Skin_05_SERN.psd",
+      "size": [
+        1664,
+        2496
+      ],
+      "color_mode": "3",
+      "depth": 8,
+      "art_layers": 43,
+      "bytes": 9618541,
+      "ok": true
+    },
+    {
+      "file": "Skin_06_Pajamas.psd",
+      "size": [
+        1664,
+        2496
+      ],
+      "color_mode": "3",
+      "depth": 8,
+      "art_layers": 43,
+      "bytes": 8689725,
+      "ok": true
+    },
+    {
+      "file": "Skin_07_EveningDress.psd",
+      "size": [
+        1664,
+        2496
+      ],
+      "color_mode": "3",
+      "depth": 8,
+      "art_layers": 39,
+      "bytes": 9068155,
+      "ok": true
+    }
+  ],
+  "models": [
+    {
+      "skinId": "Skin_00_Default",
+      "moc3Magic": "MOC3",
+      "moc3Bytes": 2283328,
+      "cmo3Bytes": 11359903,
+      "p2lrtMagic": "P2LR",
+      "p2lrtBytes": 5412980,
+      "exp3Count": 20,
+      "ok": true
+    },
+    {
+      "skinId": "Skin_01_LabCoat",
+      "moc3Magic": "MOC3",
+      "moc3Bytes": 2257280,
+      "cmo3Bytes": 12907085,
+      "p2lrtMagic": "P2LR",
+      "p2lrtBytes": 6223940,
+      "exp3Count": 20,
+      "ok": true
+    },
+    {
+      "skinId": "Skin_02_Maid",
+      "moc3Magic": "MOC3",
+      "moc3Bytes": 2262400,
+      "cmo3Bytes": 11233240,
+      "p2lrtMagic": "P2LR",
+      "p2lrtBytes": 5327508,
+      "exp3Count": 20,
+      "ok": true
+    },
+    {
+      "skinId": "Skin_03_Swimsuit",
+      "moc3Magic": "MOC3",
+      "moc3Bytes": 2226752,
+      "cmo3Bytes": 9616811,
+      "p2lrtMagic": "P2LR",
+      "p2lrtBytes": 4474052,
+      "exp3Count": 20,
+      "ok": true
+    },
+    {
+      "skinId": "Skin_04_Winter",
+      "moc3Magic": "MOC3",
+      "moc3Bytes": 2250112,
+      "cmo3Bytes": 11578023,
+      "p2lrtMagic": "P2LR",
+      "p2lrtBytes": 5508932,
+      "exp3Count": 20,
+      "ok": true
+    },
+    {
+      "skinId": "Skin_05_SERN",
+      "moc3Magic": "MOC3",
+      "moc3Bytes": 2259200,
+      "cmo3Bytes": 11645985,
+      "p2lrtMagic": "P2LR",
+      "p2lrtBytes": 5514916,
+      "exp3Count": 20,
+      "ok": true
+    },
+    {
+      "skinId": "Skin_06_Pajamas",
+      "moc3Magic": "MOC3",
+      "moc3Bytes": 2236416,
+      "cmo3Bytes": 10677560,
+      "p2lrtMagic": "P2LR",
+      "p2lrtBytes": 5049636,
+      "exp3Count": 20,
+      "ok": true
+    },
+    {
+      "skinId": "Skin_07_EveningDress",
+      "moc3Magic": "MOC3",
+      "moc3Bytes": 2213632,
+      "cmo3Bytes": 10526217,
+      "p2lrtMagic": "P2LR",
+      "p2lrtBytes": 4975284,
+      "exp3Count": 20,
+      "ok": true
+    }
+  ],
+  "voices": {
+    "model_id": "starrydark/Makise_Kurisu_Qwen3_TTS",
+    "count": 32,
+    "missing": [],
+    "totalDurationSec": 234.5,
+    "ok": true
+  },
+  "props": [
+    {
+      "file": "prop_divergence_meter.png",
+      "size": [
+        560,
+        200
+      ],
+      "mode": "RGBA",
+      "ok": true
+    },
+    {
+      "file": "prop_dr_pepper.png",
+      "size": [
+        228,
+        349
+      ],
+      "mode": "RGBA",
+      "ok": true
+    },
+    {
+      "file": "prop_headphones.png",
+      "size": [
+        360,
+        320
+      ],
+      "mode": "RGBA",
+      "ok": true
+    },
+    {
+      "file": "prop_lab_flask.png",
+      "size": [
+        240,
+        280
+      ],
+      "mode": "RGBA",
+      "ok": true
+    },
+    {
+      "file": "prop_laptop.png",
+      "size": [
+        420,
+        290
+      ],
+      "mode": "RGBA",
+      "ok": true
+    },
+    {
+      "file": "prop_notebook.png",
+      "size": [
+        343,
+        411
+      ],
+      "mode": "RGBA",
+      "ok": true
+    },
+    {
+      "file": "prop_phone.png",
+      "size": [
+        221,
+        436
+      ],
+      "mode": "RGBA",
+      "ok": true
+    }
+  ],
+  "failures": []
+}

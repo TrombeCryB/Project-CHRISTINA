@@ -1,0 +1,192 @@
+{
+  "startedAt": "2026-12-14T12:41:09.659Z",
+  "platform": "darwin-arm64",
+  "apiTests": [
+    {
+      "label": "GET /api/health (no auth)",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "label": "GET /api/status (no auth -> 401)",
+      "expected": 401,
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "label": "GET /api/status (auth)",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "label": "GET /api/skins",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "label": "GET /api/expressions",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "label": "GET /api/voices",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "label": "POST /api/look-at (invalid -> 400)",
+      "expected": 400,
+      "actual": 400,
+      "pass": true
+    },
+    {
+      "label": "POST /api/expression (Smirk)",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "label": "POST /api/skin (Skin_01_LabCoat)",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "label": "POST /api/state (agent working)",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "label": "POST /api/speak (evt_amadeus)",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    }
+  ],
+  "skinsRendered": [
+    {
+      "skinId": "Skin_00_Default",
+      "fps": 43,
+      "meshCount": 50,
+      "parameterCount": 96,
+      "skinSwitchCount": 2,
+      "lastSwitchMs": 453,
+      "screenshot": "/Users/trombe/kurisudesktoppet/Project_CHRISTINA/09_QA_Report/e2e_screenshots/live_Skin_00_Default.png"
+    },
+    {
+      "skinId": "Skin_01_LabCoat",
+      "fps": 47,
+      "meshCount": 49,
+      "parameterCount": 96,
+      "skinSwitchCount": 3,
+      "lastSwitchMs": 380,
+      "screenshot": "/Users/trombe/kurisudesktoppet/Project_CHRISTINA/09_QA_Report/e2e_screenshots/live_Skin_01_LabCoat.png"
+    },
+    {
+      "skinId": "Skin_02_Maid",
+      "fps": 44,
+      "meshCount": 48,
+      "parameterCount": 96,
+      "skinSwitchCount": 4,
+      "lastSwitchMs": 407,
+      "screenshot": "/Users/trombe/kurisudesktoppet/Project_CHRISTINA/09_QA_Report/e2e_screenshots/live_Skin_02_Maid.png"
+    },
+    {
+      "skinId": "Skin_03_Swimsuit",
+      "fps": 46,
+      "meshCount": 47,
+      "parameterCount": 96,
+      "skinSwitchCount": 5,
+      "lastSwitchMs": 399,
+      "screenshot": "/Users/trombe/kurisudesktoppet/Project_CHRISTINA/09_QA_Report/e2e_screenshots/live_Skin_03_Swimsuit.png"
+    },
+    {
+      "skinId": "Skin_04_Winter",
+      "fps": 44,
+      "meshCount": 48,
+      "parameterCount": 96,
+      "skinSwitchCount": 6,
+      "lastSwitchMs": 403,
+      "screenshot": "/Users/trombe/kurisudesktoppet/Project_CHRISTINA/09_QA_Report/e2e_screenshots/live_Skin_04_Winter.png"
+    },
+    {
+      "skinId": "Skin_05_SERN",
+      "fps": 47,
+      "meshCount": 47,
+      "parameterCount": 94,
+      "skinSwitchCount": 7,
+      "lastSwitchMs": 393,
+      "screenshot": "/Users/trombe/kurisudesktoppet/Project_CHRISTINA/09_QA_Report/e2e_screenshots/live_Skin_05_SERN.png"
+    },
+    {
+      "skinId": "Skin_06_Pajamas",
+      "fps": 47,
+      "meshCount": 47,
+      "parameterCount": 96,
+      "skinSwitchCount": 8,
+      "lastSwitchMs": 378,
+      "screenshot": "/Users/trombe/kurisudesktoppet/Project_CHRISTINA/09_QA_Report/e2e_screenshots/live_Skin_06_Pajamas.png"
+    },
+    {
+      "skinId": "Skin_07_EveningDress",
+      "fps": 47,
+      "meshCount": 43,
+      "parameterCount": 88,
+      "skinSwitchCount": 9,
+      "lastSwitchMs": 272,
+      "screenshot": "/Users/trombe/kurisudesktoppet/Project_CHRISTINA/09_QA_Report/e2e_screenshots/live_Skin_07_EveningDress.png"
+    }
+  ],
+  "expressionsRendered": [
+    {
+      "name": "01_Tsundere_Voice",
+      "screenshot": "/Users/trombe/kurisudesktoppet/Project_CHRISTINA/09_QA_Report/e2e_screenshots/showcase_01_Tsundere_Voice.png"
+    },
+    {
+      "name": "02_Happy_DrPepper",
+      "screenshot": "/Users/trombe/kurisudesktoppet/Project_CHRISTINA/09_QA_Report/e2e_screenshots/showcase_02_Happy_DrPepper.png"
+    },
+    {
+      "name": "03_Focused_Lab_Divergence",
+      "screenshot": "/Users/trombe/kurisudesktoppet/Project_CHRISTINA/09_QA_Report/e2e_screenshots/showcase_03_Focused_Lab_Divergence.png"
+    },
+    {
+      "name": "04_Crying_Tears",
+      "screenshot": "/Users/trombe/kurisudesktoppet/Project_CHRISTINA/09_QA_Report/e2e_screenshots/showcase_04_Crying_Tears.png"
+    },
+    {
+      "name": "05_Angry_Gloom",
+      "screenshot": "/Users/trombe/kurisudesktoppet/Project_CHRISTINA/09_QA_Report/e2e_screenshots/showcase_05_Angry_Gloom.png"
+    },
+    {
+      "name": "06_Embarrassed_Blend",
+      "screenshot": "/Users/trombe/kurisudesktoppet/Project_CHRISTINA/09_QA_Report/e2e_screenshots/showcase_06_Embarrassed_Blend.png"
+    }
+  ],
+  "skinStress100x": {
+    "iterations": 100,
+    "totalMs": 464,
+    "avgSwitchMs": 4,
+    "maxSwitchMs": 70,
+    "heapBeforeMB": 168.8,
+    "heapAfterMB": 168.8,
+    "finalMeshCount": 49,
+    "finalFps": 47,
+    "pass": true
+  },
+  "exprMotionStress1000x": {
+    "iterations": 1000,
+    "totalMs": 7,
+    "finalMeshCount": 49,
+    "pass": true
+  },
+  "soak8h": "NOT_RUN (interactive single-session build; documented honestly per Section 20)",
+  "errors": [],
+  "finishedAt": "2026-12-14T12:41:50.871Z"
+}

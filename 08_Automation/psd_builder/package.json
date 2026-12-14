@@ -1,0 +1,9 @@
+{
+  "name": "christina-psd-builder",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "ag-psd": "^28.1.0",
+    "pngjs": "^7.0.0"
+  }
+}

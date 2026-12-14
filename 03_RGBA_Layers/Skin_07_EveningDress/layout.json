@@ -1,0 +1,842 @@
+{
+  "format": "psd2live-layout",
+  "version": 1,
+  "name": "Kurisu_Skin_07_EveningDress",
+  "canvas": {
+    "width": 1664,
+    "height": 2496
+  },
+  "groups": [
+    {
+      "path": "hair_back",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "path": "body",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "path": "body/legs",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "path": "body/outfit",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "path": "body/arms",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "path": "head",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "path": "head/eyes",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "path": "head/mouth",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "path": "head/expressions",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "path": "head/hair_front",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "path": "head/accessories",
+      "visible": true,
+      "opacity": 1.0
+    }
+  ],
+  "layers": [
+    {
+      "name": "back hair base",
+      "image": {
+        "path": "../hair_back/back_hair_base.png",
+        "width": 1664,
+        "height": 2496
+      },
+      "rect": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 1664.0,
+        "height": 2496.0
+      },
+      "group": "hair_back",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "hair",
+        "back"
+      ]
+    },
+    {
+      "name": "back hair-r",
+      "image": {
+        "path": "../hair_back/back_hair_r.png",
+        "width": 1664,
+        "height": 2496
+      },
+      "rect": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 1664.0,
+        "height": 2496.0
+      },
+      "group": "hair_back",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "hair",
+        "back",
+        "right"
+      ]
+    },
+    {
+      "name": "back hair-l",
+      "image": {
+        "path": "../hair_back/back_hair_l.png",
+        "width": 1664,
+        "height": 2496
+      },
+      "rect": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 1664.0,
+        "height": 2496.0
+      },
+      "group": "hair_back",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "hair",
+        "back",
+        "left"
+      ]
+    },
+    {
+      "name": "footwear shoe-r",
+      "image": {
+        "path": "../Skin_07_EveningDress/footwear shoe-r.png",
+        "width": 1664,
+        "height": 2496
+      },
+      "rect": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 1664.0,
+        "height": 2496.0
+      },
+      "group": "body/legs",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "foot",
+        "right"
+      ]
+    },
+    {
+      "name": "footwear shoe-l",
+      "image": {
+        "path": "../Skin_07_EveningDress/footwear shoe-l.png",
+        "width": 1664,
+        "height": 2496
+      },
+      "rect": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 1664.0,
+        "height": 2496.0
+      },
+      "group": "body/legs",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "foot",
+        "left"
+      ]
+    },
+    {
+      "name": "bottomwear dress-skirt",
+      "image": {
+        "path": "../Skin_07_EveningDress/bottomwear dress-skirt.png",
+        "width": 1664,
+        "height": 2496
+      },
+      "rect": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 1664.0,
+        "height": 2496.0
+      },
+      "group": "body/outfit",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "bottom"
+      ]
+    },
+    {
+      "name": "neck",
+      "image": {
+        "path": "../head_shared/neck.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "neck"
+      ]
+    },
+    {
+      "name": "topwear torso",
+      "image": {
+        "path": "../Skin_07_EveningDress/topwear torso.png",
+        "width": 1664,
+        "height": 2496
+      },
+      "rect": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 1664.0,
+        "height": 2496.0
+      },
+      "group": "body/outfit",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "top"
+      ]
+    },
+    {
+      "name": "handwear arm-r",
+      "image": {
+        "path": "../Skin_07_EveningDress/handwear arm-r.png",
+        "width": 1664,
+        "height": 2496
+      },
+      "rect": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 1664.0,
+        "height": 2496.0
+      },
+      "group": "body/arms",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "arm",
+        "right"
+      ]
+    },
+    {
+      "name": "handwear arm-l",
+      "image": {
+        "path": "../Skin_07_EveningDress/handwear arm-l.png",
+        "width": 1664,
+        "height": 2496
+      },
+      "rect": {
+        "left": 0.0,
+        "top": 0.0,
+        "width": 1664.0,
+        "height": 2496.0
+      },
+      "group": "body/arms",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "arm",
+        "left"
+      ]
+    },
+    {
+      "name": "ear-r",
+      "image": {
+        "path": "../head_shared/ear_r.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "ear",
+        "right"
+      ]
+    },
+    {
+      "name": "ear-l",
+      "image": {
+        "path": "../head_shared/ear_l.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "ear",
+        "left"
+      ]
+    },
+    {
+      "name": "face",
+      "image": {
+        "path": "../head_shared/face.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "face"
+      ]
+    },
+    {
+      "name": "facedetail blush",
+      "image": {
+        "path": "../head_shared/facedetail_blush.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/expressions",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "face",
+        "detail"
+      ],
+      "variant": {
+        "type": "toggle",
+        "parameter": "ParamBlush"
+      }
+    },
+    {
+      "name": "nose",
+      "image": {
+        "path": "../head_shared/nose.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "nose"
+      ]
+    },
+    {
+      "name": "eyewhite-r",
+      "image": {
+        "path": "../head_shared/eyewhite_r.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/eyes",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "eye",
+        "white",
+        "right"
+      ]
+    },
+    {
+      "name": "eyewhite-l",
+      "image": {
+        "path": "../head_shared/eyewhite_l.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/eyes",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "eye",
+        "white",
+        "left"
+      ]
+    },
+    {
+      "name": "irides-r",
+      "image": {
+        "path": "../head_shared/irides_r.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/eyes",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "eye",
+        "iris",
+        "right"
+      ]
+    },
+    {
+      "name": "irides-l",
+      "image": {
+        "path": "../head_shared/irides_l.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/eyes",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "eye",
+        "iris",
+        "left"
+      ]
+    },
+    {
+      "name": "eyelash-r",
+      "image": {
+        "path": "../head_shared/eyelash_r.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/eyes",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "eye",
+        "lash",
+        "right"
+      ]
+    },
+    {
+      "name": "eyelash-l",
+      "image": {
+        "path": "../head_shared/eyelash_l.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/eyes",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "eye",
+        "lash",
+        "left"
+      ]
+    },
+    {
+      "name": "eye close-r",
+      "image": {
+        "path": "../head_shared/eye_close_r.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/eyes",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "eye",
+        "closed",
+        "right"
+      ]
+    },
+    {
+      "name": "eye close-l",
+      "image": {
+        "path": "../head_shared/eye_close_l.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/eyes",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "eye",
+        "closed",
+        "left"
+      ]
+    },
+    {
+      "name": "facedetail tears",
+      "image": {
+        "path": "../head_shared/facedetail_tears.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/expressions",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "face",
+        "detail"
+      ],
+      "variant": {
+        "type": "toggle",
+        "parameter": "ParamTears"
+      }
+    },
+    {
+      "name": "eyebrow-r",
+      "image": {
+        "path": "../head_shared/eyebrow_r.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/eyes",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "brow",
+        "right"
+      ]
+    },
+    {
+      "name": "eyebrow-l",
+      "image": {
+        "path": "../head_shared/eyebrow_l.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/eyes",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "brow",
+        "left"
+      ]
+    },
+    {
+      "name": "mouth open",
+      "image": {
+        "path": "../head_shared/mouth_open.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/mouth",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "mouth",
+        "open"
+      ]
+    },
+    {
+      "name": "tooth-t",
+      "image": {
+        "path": "../head_shared/tooth_t.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/mouth",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "teeth",
+        "upper"
+      ]
+    },
+    {
+      "name": "tooth-b",
+      "image": {
+        "path": "../head_shared/tooth_b.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/mouth",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "teeth",
+        "lower"
+      ]
+    },
+    {
+      "name": "tongue",
+      "image": {
+        "path": "../head_shared/tongue.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/mouth",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "tongue"
+      ]
+    },
+    {
+      "name": "mouth close",
+      "image": {
+        "path": "../head_shared/mouth_close.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/mouth",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "mouth",
+        "closed"
+      ]
+    },
+    {
+      "name": "front hair shadow",
+      "image": {
+        "path": "../head_shared/front_hair_shadow.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/hair_front",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "hair",
+        "front"
+      ]
+    },
+    {
+      "name": "front hair side-r",
+      "image": {
+        "path": "../head_shared/front_hair_side_r.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/hair_front",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "hair",
+        "front",
+        "right"
+      ]
+    },
+    {
+      "name": "front hair side-l",
+      "image": {
+        "path": "../head_shared/front_hair_side_l.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/hair_front",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "hair",
+        "front",
+        "left"
+      ]
+    },
+    {
+      "name": "front hair bangs",
+      "image": {
+        "path": "../head_shared/front_hair_bangs.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/hair_front",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "hair",
+        "front"
+      ]
+    },
+    {
+      "name": "facedetail sweat",
+      "image": {
+        "path": "../head_shared/facedetail_sweat.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "rect": {
+        "left": 551.5,
+        "top": 121.25,
+        "width": 558.08,
+        "height": 558.08
+      },
+      "group": "head/expressions",
+      "opacity": 1.0,
+      "visible": true,
+      "tags": [
+        "face",
+        "detail"
+      ],
+      "variant": {
+        "type": "toggle",
+        "parameter": "ParamSweat"
+      }
+    }
+  ]
+}

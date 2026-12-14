@@ -1,0 +1,326 @@
+{
+  "model_id": "starrydark/Makise_Kurisu_Qwen3_TTS",
+  "description": "Authentic Steins;Gate Makise Kurisu Japanese voice bank mapped to all 20 Live2D expressions, desktop interactions, Amadeus/phone modes, and external AI Agent events.",
+  "voices": [
+    {
+      "id": "expr_neutral",
+      "category": "expression",
+      "expression": "Neutral",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "仮説を立てたなら、まずは検証しなさい。話はそれからよ。",
+      "subtitle": "仮説を立てたなら、まずは検証しなさい。話はそれからよ。",
+      "subtitleCn": "既然提出了假说，就先去验证吧。别的话等验证完再说。"
+    },
+    {
+      "id": "expr_thinking",
+      "category": "expression",
+      "expression": "Thinking",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "うーん……論理的に考えて、このパラメータの誤差はおかしいわね。もう一度最初から計算し直してみようかしら。",
+      "subtitle": "うーん……論理的に考えて、このパラメータの誤差はおかしいわね。もう一度最初から計算し直してみようかしら。",
+      "subtitleCn": "唔……从逻辑上讲这个参数误差不对劲，再从头算一遍吧。"
+    },
+    {
+      "id": "expr_curious",
+      "category": "expression",
+      "expression": "Curious",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "へえ……なかなか興味深いデータじゃない。ねえ、その詳細、私にも見せてくれない？",
+      "subtitle": "へえ……なかなか興味深いデータじゃない。ねえ、その詳細、私にも見せてくれない？",
+      "subtitleCn": "哦……挺有意思的数据嘛。喂，详细资料也给我看看？"
+    },
+    {
+      "id": "expr_confused",
+      "category": "expression",
+      "expression": "Confused",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "はぁ？ちょっと、何言ってるのよ……前提と結論がまるで噛み合ってないじゃない。",
+      "subtitle": "はぁ？ちょっと、何言ってるのよ……前提と結論がまるで噛み合ってないじゃない。",
+      "subtitleCn": "哈？等等，你在说什么啊……前提和结论根本对不上吧。"
+    },
+    {
+      "id": "expr_surprised",
+      "category": "expression",
+      "expression": "Surprised",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "えっ！？ちょ、ちょっと待って、今の結果マジなの！？常識的に考えてあり得ないでしょ！",
+      "subtitle": "えっ！？ちょ、ちょっと待って、今の結果マジなの！？常識的に考えてあり得ないでしょ！",
+      "subtitleCn": "诶！？等、等一下，刚才的结果是真的吗！？按常识怎么可能啊！"
+    },
+    {
+      "id": "expr_annoyed",
+      "category": "expression",
+      "expression": "Annoyed",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "[sigh]まったく……少しは真面目にやりなさいよ。実験の邪魔しないでくれる？",
+      "subtitle": "まったく……少しは真面目にやりなさいよ。実験の邪魔しないでくれる？",
+      "subtitleCn": "真是的……稍微认真一点好吗，别妨碍我做实验。"
+    },
+    {
+      "id": "expr_angry",
+      "category": "expression",
+      "expression": "Angry",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "だから助手って言うな！クリスティーナでもザ・ゾンビでもない！次また言ったら本気で怒るわよ！",
+      "subtitle": "だから助手って言うな！クリスティーナでもザ・ゾンビでもない！次また言ったら本気で怒るわよ！",
+      "subtitleCn": "都说了别叫我助手！也不是克里斯蒂娜或丧尸！再叫我真生气了！"
+    },
+    {
+      "id": "expr_tsundere",
+      "category": "expression",
+      "expression": "Tsundere",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "べ、別にアンタのためにここにいるわけじゃないんだからね！ただ実験サンプルの経過観察をしてるだけなんだから、勘違いしないでよ！",
+      "subtitle": "べ、別にアンタのためにここにいるわけじゃないんだからね！ただ実験サンプルの経過観察をしてるだけなんだから、勘違いしないでよ！",
+      "subtitleCn": "才、才不是为了你才待在这里的！只是顺便观察实验样本而已，别误会啊！"
+    },
+    {
+      "id": "expr_embarrassed",
+      "category": "expression",
+      "expression": "Embarrassed",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "うっ……な、何よ、じろじろ見ないでよ！顔に何かついてるわけでもないでしょ……もう、そっち向いてて！",
+      "subtitle": "うっ……な、何よ、じろじろ見ないでよ！顔に何かついてるわけでもないでしょ……もう、そっち向いてて！",
+      "subtitleCn": "呜……干、干嘛一直盯着我看！脸上又没沾东西……真是的，把头转过去！"
+    },
+    {
+      "id": "expr_smirk",
+      "category": "expression",
+      "expression": "Smirk",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "[nv]ふっ、当然の結果ね。この程度の問題、脳科学者である私にかかれば造作もないわ。",
+      "subtitle": "ふっ、当然の結果ね。この程度の問題、脳科学者である私にかかれば造作もないわ。",
+      "subtitleCn": "哼，理所当然的结果。这种程度的问题，对我这名脑科学家来说轻而易举。"
+    },
+    {
+      "id": "expr_smile",
+      "category": "expression",
+      "expression": "Smile",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "……悪くないじゃない。ちゃんと結果を出せるなんて、少しは見直したわよ。",
+      "subtitle": "……悪くないじゃない。ちゃんと結果を出せるなんて、少しは見直したわよ。",
+      "subtitleCn": "……干得不错嘛。居然能做出像样的结果，稍微对你刮目相看了哦。"
+    },
+    {
+      "id": "expr_happy",
+      "category": "expression",
+      "expression": "Happy",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "[nv]やった……大成功じゃない！こういう時こそ、キンキンに冷えたドクターペッパーで乾杯でしょ！",
+      "subtitle": "やった……大成功じゃない！こういう時こそ、キンキンに冷えたドクターペッパーで乾杯でしょ！",
+      "subtitleCn": "太好了……大成功嘛！这种时候就该拿冰镇 Dr Pepper 干杯吧！"
+    },
+    {
+      "id": "expr_laugh",
+      "category": "expression",
+      "expression": "Laugh",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "[nv]ぷっ……ふふっ、アンタってホントしょうがないわね。見てるだけで退屈しないっていうか……",
+      "subtitle": "ぷっ……ふふっ、アンタってホントしょうがないわね。見てるだけで退屈しないっていうか……",
+      "subtitleCn": "噗……呵呵，你这家伙真是拿你没办法。光是看着就不觉得无聊呢……"
+    },
+    {
+      "id": "expr_sad",
+      "category": "expression",
+      "expression": "Sad",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "[sigh]……どれだけ理論を積み上げても、変えられない現実って……やっぱりあるのかしら。",
+      "subtitle": "……どれだけ理論を積み上げても、変えられない現実って……やっぱりあるのかしら。",
+      "subtitleCn": "……不管堆砌多少理论，无法改变的现实……果然还是存在的吗。"
+    },
+    {
+      "id": "expr_crying",
+      "category": "expression",
+      "expression": "Crying",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "バカ……冷静でいようって決めたのに、なんで涙、止まらないのよ……",
+      "subtitle": "バカ……冷静でいようって決めたのに、なんで涙、止まらないのよ……",
+      "subtitleCn": "笨蛋……明明决定好要保持冷静的，为什么眼泪就是停不下来啊……"
+    },
+    {
+      "id": "expr_tired",
+      "category": "expression",
+      "expression": "Tired",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "[sigh]さすがに徹夜続きで脳がオーバーヒートしそう……アンタも無理しないで、少し休憩したら？",
+      "subtitle": "さすがに徹夜続きで脳がオーバーヒートしそう……アンタも無理しないで、少し休憩したら？",
+      "subtitleCn": "连着熬夜大脑都快过热了……你也别太勉强，稍微休息下吧？"
+    },
+    {
+      "id": "expr_sleepy",
+      "category": "expression",
+      "expression": "Sleepy",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "んぅ……だめ、眠すぎる……あと五分だけ……本当に五分だけ、仮眠とらせて……",
+      "subtitle": "んぅ……だめ、眠すぎる……あと五分だけ……本当に五分だけ、仮眠とらせて……",
+      "subtitleCn": "唔……不行了，好困……就再睡五分钟……真的只小睡五分钟……"
+    },
+    {
+      "id": "expr_disdain",
+      "category": "expression",
+      "expression": "Disdain",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "うわっ……今のセリフ、どこぞの自称狂気のマッドサイエンティスト並みに痛いわよ？",
+      "subtitle": "うわっ……今のセリフ、どこぞの自称狂気のマッドサイエンティスト並みに痛いわよ？",
+      "subtitleCn": "哇……刚才那句台词，中二度简直堪比某位自称疯狂科学家的人哦？"
+    },
+    {
+      "id": "expr_focused",
+      "category": "expression",
+      "expression": "Focused",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "よし、解析モードに入るわ。ノイズは全部排除して、核心のアルゴリズムだけ切り出すわよ。",
+      "subtitle": "よし、解析モードに入るわ。ノイズは全部排除して、核心のアルゴリズムだけ切り出すわよ。",
+      "subtitleCn": "好，进入解析模式。排除一切干扰，把核心算法拆解出来。"
+    },
+    {
+      "id": "expr_determined",
+      "category": "expression",
+      "expression": "Determined",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "どんな世界線にいようと、絶対に諦めたりしない。さあ、私達の手で最適解を掴み取るわよ！",
+      "subtitle": "どんな世界線にいようと、絶対に諦めたりしない。さあ、私達の手で最適解を掴み取るわよ！",
+      "subtitleCn": "无论身处哪条世界线，我都绝不放弃。来吧，亲手抓住最优解！"
+    },
+    {
+      "id": "evt_startup",
+      "category": "event",
+      "expression": "Smile",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "システム接続完了。……一応確認しておくけど、今日の実験は何から始めるつもり？",
+      "subtitle": "システム接続完了。……一応確認しておくけど、今日の実験は何から始めるつもり？",
+      "subtitleCn": "系统连接完成。……先确认一下，今天的实验你打算从哪项开始？"
+    },
+    {
+      "id": "evt_amadeus",
+      "category": "event",
+      "expression": "Neutral",
+      "speaker": "amadeus",
+      "language": "Japanese",
+      "text": "ハロー、私、アマデウス紅莉栖よ。ローカル端末に接続完了したわ。何か検証したいことはある？",
+      "subtitle": "ハロー、私、アマデウス紅莉栖よ。ローカル端末に接続完了したわ。何か検証したいことはある？",
+      "subtitleCn": "Hello，我是 Amadeus 红莉栖。已接入本地终端，有什么想验证的吗？"
+    },
+    {
+      "id": "evt_poke_head",
+      "category": "event",
+      "expression": "Tsundere",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "ちょっ、いきなり人の頭を撫でるな！髪が崩れるでしょ……まったく、この変態！",
+      "subtitle": "ちょっ、いきなり人の頭を撫でるな！髪が崩れるでしょ……まったく、この変態！",
+      "subtitleCn": "喂，别突然摸别人的头啊！发型会乱掉的……真是的，这个变态！"
+    },
+    {
+      "id": "evt_poke_spam",
+      "category": "event",
+      "expression": "Annoyed",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "いい加減にしなさいよ！さっきからツンツンつついて、アンタ小学生なの！？今度やったらストライキするからね！",
+      "subtitle": "いい加減にしなさいよ！さっきからツンツンつついて、アンタ小学生なの！？今度やったらストライキするからね！",
+      "subtitleCn": "适可而止吧！从刚才起就一直戳个不停，你是小学生吗！？再戳我可要罢工了！"
+    },
+    {
+      "id": "evt_skin_change",
+      "category": "event",
+      "expression": "Embarrassed",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "き、着替えたわよ……どう、変じゃない？って、あんまりじっと見るなバカ！",
+      "subtitle": "き、着替えたわよ……どう、変じゃない？って、あんまりじっと見るなバカ！",
+      "subtitleCn": "换、换好了哦……怎么样，不奇怪吧？喂，不许一直盯着看啊笨蛋！"
+    },
+    {
+      "id": "evt_dr_pepper",
+      "category": "event",
+      "expression": "Happy",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "[nv]んっ……やっぱりドクペは最高ね！これぞ選ばれし知的飲料ってやつよ。",
+      "subtitle": "んっ……やっぱりドクペは最高ね！これぞ選ばれし知的飲料ってやつよ。",
+      "subtitleCn": "嗯……果然还是胡椒博士最棒了！这就是所谓的被选中的知识分子饮品啊。"
+    },
+    {
+      "id": "evt_wake_up",
+      "category": "event",
+      "expression": "Surprised",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "ふぁっ！？ね、寝てなんかいないわよ！ただ目を閉じて脳内で思考実験してただけなんだから！",
+      "subtitle": "ふぁっ！？ね、寝てなんかいないわよ！ただ目を閉じて脳内で思考実験してただけなんだから！",
+      "subtitleCn": "呜哇！？我、我才没有睡着！只是闭着眼睛在脑内做思维实验而已！"
+    },
+    {
+      "id": "evt_agent_working",
+      "category": "agent",
+      "expression": "Focused",
+      "speaker": "amadeus",
+      "language": "Japanese",
+      "text": "外部エージェントからタスクを受信したわ。データ解析と検証プロセスを開始するわね。",
+      "subtitle": "外部エージェントからタスクを受信したわ。データ解析と検証プロセスを開始するわね。",
+      "subtitleCn": "收到外部 Agent 任务，开始数据解析与验证流程。"
+    },
+    {
+      "id": "evt_agent_done",
+      "category": "agent",
+      "expression": "Smile",
+      "speaker": "amadeus",
+      "language": "Japanese",
+      "text": "タスクの実行、無事に完了したわよ。さあ、検証結果を確認してちょうだい。",
+      "subtitle": "タスクの実行、無事に完了したわよ。さあ、検証結果を確認してちょうだい。",
+      "subtitleCn": "任务顺利完成了哦。来，快确认一下验证结果吧。"
+    },
+    {
+      "id": "evt_agent_error",
+      "category": "agent",
+      "expression": "Confused",
+      "speaker": "amadeus",
+      "language": "Japanese",
+      "text": "あれ……プロセスで例外エラーが出てるわね。ログとパラメータをもう一度チェックした方がいいわ。",
+      "subtitle": "あれ……プロセスで例外エラーが出てるわね。ログとパラメータをもう一度チェックした方がいいわ。",
+      "subtitleCn": "咦……执行过程中出现异常报错了，建议再检查一下日志和参数。"
+    },
+    {
+      "id": "evt_phone_call",
+      "category": "event",
+      "expression": "Curious",
+      "speaker": "phone",
+      "language": "Japanese",
+      "text": "もしもし、聞こえてる？世界線変動率に異常はないみたい。何か進展があったらすぐ連絡してね。",
+      "subtitle": "もしもし、聞こえてる？世界線変動率に異常はないみたい。何か進展があったらすぐ連絡してね。",
+      "subtitleCn": "喂，听得到吗？世界线变动率似乎没有异常。有新进展记得立刻联系我哦。"
+    },
+    {
+      "id": "expr_jp_classic",
+      "category": "easter_egg",
+      "expression": "Embarrassed",
+      "speaker": "kurisu",
+      "language": "Japanese",
+      "text": "ぬるぽ？……っ！ガッ！！……はっ！？な、今のなし！絶対忘れてよ！",
+      "subtitle": "ぬるぽ？……っ！ガッ！！……はっ！？な、今のなし！絶対忘れてよ！",
+      "subtitleCn": "Nullpo？……！Ga！！……哈！？刚、刚才的不算数！给我忘掉！"
+    }
+  ]
+}

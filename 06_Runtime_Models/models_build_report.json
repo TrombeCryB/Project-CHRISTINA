@@ -1,0 +1,92 @@
+{
+  "skins": [
+    {
+      "skinId": "Skin_00_Default",
+      "psdLayers": 46,
+      "psdBytes": 8846457,
+      "moc3Bytes": 2283328,
+      "cmo3Bytes": 11359903,
+      "p2lrtBytes": 5412980,
+      "parameterCount": 79,
+      "physicsGroups": 16,
+      "expressionCount": 20
+    },
+    {
+      "skinId": "Skin_01_LabCoat",
+      "psdLayers": 45,
+      "psdBytes": 10577194,
+      "moc3Bytes": 2257280,
+      "cmo3Bytes": 12907085,
+      "p2lrtBytes": 6223940,
+      "parameterCount": 79,
+      "physicsGroups": 16,
+      "expressionCount": 20
+    },
+    {
+      "skinId": "Skin_02_Maid",
+      "psdLayers": 44,
+      "psdBytes": 8651363,
+      "moc3Bytes": 2262400,
+      "cmo3Bytes": 11233240,
+      "p2lrtBytes": 5327508,
+      "parameterCount": 79,
+      "physicsGroups": 16,
+      "expressionCount": 20
+    },
+    {
+      "skinId": "Skin_03_Swimsuit",
+      "psdLayers": 43,
+      "psdBytes": 7481752,
+      "moc3Bytes": 2226752,
+      "cmo3Bytes": 9616811,
+      "p2lrtBytes": 4474052,
+      "parameterCount": 79,
+      "physicsGroups": 16,
+      "expressionCount": 20
+    },
+    {
+      "skinId": "Skin_04_Winter",
+      "psdLayers": 44,
+      "psdBytes": 9310512,
+      "moc3Bytes": 2250112,
+      "cmo3Bytes": 11578023,
+      "p2lrtBytes": 5508932,
+      "parameterCount": 79,
+      "physicsGroups": 16,
+      "expressionCount": 20
+    },
+    {
+      "skinId": "Skin_05_SERN",
+      "psdLayers": 43,
+      "psdBytes": 9618541,
+      "moc3Bytes": 2259200,
+      "cmo3Bytes": 11645985,
+      "p2lrtBytes": 5514916,
+      "parameterCount": 79,
+      "physicsGroups": 16,
+      "expressionCount": 20
+    },
+    {
+      "skinId": "Skin_06_Pajamas",
+      "psdLayers": 43,
+      "psdBytes": 8689725,
+      "moc3Bytes": 2236416,
+      "cmo3Bytes": 10677560,
+      "p2lrtBytes": 5049636,
+      "parameterCount": 79,
+      "physicsGroups": 16,
+      "expressionCount": 20
+    },
+    {
+      "skinId": "Skin_07_EveningDress",
+      "psdLayers": 39,
+      "psdBytes": 9068155,
+      "moc3Bytes": 2213632,
+      "cmo3Bytes": 10526217,
+      "p2lrtBytes": 4975284,
+      "parameterCount": 79,
+      "physicsGroups": 16,
+      "expressionCount": 20
+    }
+  ]
+}

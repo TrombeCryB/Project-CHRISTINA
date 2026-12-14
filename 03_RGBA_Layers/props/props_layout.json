@@ -1,0 +1,122 @@
+{
+  "format": "psd2live-layout",
+  "version": 1,
+  "canvas": {
+    "width": 1600,
+    "height": 1200
+  },
+  "layers": [
+    {
+      "name": "prop_divergence_meter",
+      "image": {
+        "path": "prop_divergence_meter.png",
+        "width": 560,
+        "height": 200
+      },
+      "rect": {
+        "left": 80,
+        "top": 80,
+        "width": 560,
+        "height": 200
+      },
+      "group": "props",
+      "visible": true
+    },
+    {
+      "name": "prop_dr_pepper",
+      "image": {
+        "path": "prop_dr_pepper.png",
+        "width": 228,
+        "height": 349
+      },
+      "rect": {
+        "left": 420,
+        "top": 80,
+        "width": 228,
+        "height": 349
+      },
+      "group": "props",
+      "visible": true
+    },
+    {
+      "name": "prop_headphones",
+      "image": {
+        "path": "prop_headphones.png",
+        "width": 360,
+        "height": 320
+      },
+      "rect": {
+        "left": 760,
+        "top": 80,
+        "width": 360,
+        "height": 320
+      },
+      "group": "props",
+      "visible": true
+    },
+    {
+      "name": "prop_lab_flask",
+      "image": {
+        "path": "prop_lab_flask.png",
+        "width": 240,
+        "height": 280
+      },
+      "rect": {
+        "left": 1140,
+        "top": 80,
+        "width": 240,
+        "height": 280
+      },
+      "group": "props",
+      "visible": true
+    },
+    {
+      "name": "prop_laptop",
+      "image": {
+        "path": "prop_laptop.png",
+        "width": 420,
+        "height": 290
+      },
+      "rect": {
+        "left": 120,
+        "top": 600,
+        "width": 420,
+        "height": 290
+      },
+      "group": "props",
+      "visible": true
+    },
+    {
+      "name": "prop_notebook",
+      "image": {
+        "path": "prop_notebook.png",
+        "width": 343,
+        "height": 411
+      },
+      "rect": {
+        "left": 620,
+        "top": 600,
+        "width": 343,
+        "height": 411
+      },
+      "group": "props",
+      "visible": true
+    },
+    {
+      "name": "prop_phone",
+      "image": {
+        "path": "prop_phone.png",
+        "width": 221,
+        "height": 436
+      },
+      "rect": {
+        "left": 1160,
+        "top": 600,
+        "width": 221,
+        "height": 436
+      },
+      "group": "props",
+      "visible": true
+    }
+  ]
+}

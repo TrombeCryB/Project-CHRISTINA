@@ -1,0 +1,501 @@
+/**
+ * Project CHRISTINA — Electron Main Process (Section 16, 17, 18, 19)
+ * Frameless transparent always-on-top desktop pet with precision click-through,
+ * global cursor gaze tracking, system tray, shortcuts, persistence, local HTTP/WS API,
+ * and optional live Colab Qwen3-TTS Gradio bridge.
+ */
+
+import { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, screen, nativeImage } from 'electron';
+import path from 'node:path';
+import fs from 'node:fs';
+import { execFile } from 'node:child_process';
+import { LocalAgentApiServer } from './apiServer';
+
+interface PersistedSettings {
+  x?: number;
+  y?: number;
+  scale: number;
+  skinId: string;
+  alwaysOnTop: boolean;
+  clickThroughLocked: boolean;
+  muted: boolean;
+  volume: number;
+  fpsMode: 60 | 30 | 15;
+  openAtLogin: boolean;
+  autoVoiceOnExpression: boolean;
+  colabGradioUrl: string;
+  apiPort: number;
+}
+
+const DEFAULT_SETTINGS: PersistedSettings = {
+  scale: 1.0,
+  skinId: 'Skin_00_Default',
+  alwaysOnTop: true,
+  clickThroughLocked: false,
+  muted: false,
+  volume: 0.88,
+  fpsMode: 60,
+  openAtLogin: false,
+  autoVoiceOnExpression: true,
+  colabGradioUrl: 'https://aadcae2b3627ebd152.gradio.live',
+  apiPort: 38274,
+};
+
+const BASE_W = 460;
+const BASE_H = 660;
+
+let win: BrowserWindow | null = null;
+let tray: Tray | null = null;
+let apiServer: LocalAgentApiServer | null = null;
+let cursorTimer: NodeJS.Timeout | null = null;
+let settings: PersistedSettings = { ...DEFAULT_SETTINGS };
+let latestRendererStatus: Record<string, unknown> = {
+  coreState: 'Idle',
+  skinId: 'Skin_00_Default',
+  expression: 'Neutral',
+  motion: 'idle',
+  fps: 60,
+};
+
+function settingsPath(): string {
+  return path.join(app.getPath('userData'), 'christina-settings.json');
+}
+
+function loadSettings(): PersistedSettings {
+  try {
+    const raw = fs.readFileSync(settingsPath(), 'utf-8');
+    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+function saveSettings(): void {
+  try {
+    fs.mkdirSync(path.dirname(settingsPath()), { recursive: true });
+    fs.writeFileSync(settingsPath(), JSON.stringify(settings, null, 2));
+  } catch {}
+}
+
+function createTrayIcon(): Electron.NativeImage {
+  // Prefer Kurisu thumbnail for crisp tray icon on macOS/Windows
+  const candidates = [
+    path.join(__dirname, '../dist/thumbnails/Skin_00_Default.png'),
+    path.join(__dirname, '../public/thumbnails/Skin_00_Default.png'),
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) {
+      const img = nativeImage.createFromPath(p).resize({ width: 22, height: 22 });
+      return img;
+    }
+  }
+  return nativeImage.createEmpty();
+}
+
+function applyWindowSizeForScale(scale: number): void {
+  if (!win || win.isDestroyed()) return;
+  const clamped = Math.max(0.55, Math.min(1.8, scale));
+  const w = Math.round(BASE_W * clamped);
+  const h = Math.round(BASE_H * clamped);
+  const [cx, cy] = win.getPosition();
+  const [ow, oh] = win.getSize();
+  // Anchor bottom-center when scaling so Kurisu stays planted on desktop edge!
+  const nx = Math.round(cx + (ow - w) / 2);
+  const ny = Math.round(cy + (oh - h));
+  win.setBounds({ x: nx, y: ny, width: w, height: h }, false);
+}
+
+function createMainWindow(): void {
+  settings = loadSettings();
+  const display = screen.getPrimaryDisplay();
+  const work = display.workArea;
+  const w = Math.round(BASE_W * settings.scale);
+  const h = Math.round(BASE_H * settings.scale);
+
+  // Validate saved coordinates exist on any connected display
+  let x = settings.x ?? (work.x + work.width - w - 36);
+  let y = settings.y ?? (work.y + work.height - h - 12);
+  const allDisplays = screen.getAllDisplays();
+  const onAnyDisplay = allDisplays.some((d) => {
+    const b = d.bounds;
+    return x + w > b.x + 40 && x < b.x + b.width - 40 && y + h > b.y + 40 && y < b.y + b.height - 40;
+  });
+  if (!onAnyDisplay) {
+    x = work.x + work.width - w - 36;
+    y = work.y + work.height - h - 12;
+  }
+
+  win = new BrowserWindow({
+    x,
+    y,
+    width: w,
+    height: h,
+    transparent: true,
+    backgroundColor: '#00000000',
+    frame: false,
+    hasShadow: false,
+    resizable: true,
+    alwaysOnTop: settings.alwaysOnTop,
+    skipTaskbar: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      backgroundThrottling: false,
+    },
+  });
+
+  if (process.platform === 'darwin') {
+    win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    win.setAlwaysOnTop(settings.alwaysOnTop, 'floating');
+  }
+
+  // Load Vite dev server or production dist
+  const devUrl = process.env.CHRISTINA_DEV_URL;
+  if (devUrl) {
+    win.loadURL(devUrl);
+  } else {
+    win.loadFile(path.join(__dirname, '../dist/index.html'));
+  }
+
+  win.on('moved', () => {
+    if (!win || win.isDestroyed()) return;
+    const [mx, my] = win.getPosition();
+    settings.x = mx;
+    settings.y = my;
+    saveSettings();
+  });
+
+  win.on('closed', () => {
+    win = null;
+  });
+
+  // Global mouse gaze polling (30 Hz) — works even when click-through is enabled!
+  cursorTimer = setInterval(() => {
+    if (!win || win.isDestroyed() || !win.isVisible()) return;
+    try {
+      const pt = screen.getCursorScreenPoint();
+      const b = win.getBounds();
+      const headCx = b.x + b.width * 0.5;
+      const headCy = b.y + b.height * 0.24;
+      const normX = Math.max(-1, Math.min(1, (pt.x - headCx) / 520));
+      const normY = Math.max(-1, Math.min(1, (headCy - pt.y) / 420));
+      win.webContents.send('pet:global-cursor', { normX, normY });
+    } catch {}
+  }, 33);
+}
+
+function sendAgentCmd(cmd: string, payload: Record<string, unknown>): void {
+  if (win && !win.isDestroyed()) {
+    win.webContents.send('pet:agent-command', { cmd, payload });
+  }
+}
+
+function rebuildTrayMenu(): void {
+  if (!tray) return;
+  const skinItems = [
+    ['Skin_00_Default', '经典默认服装'],
+    ['Skin_01_LabCoat', '白色实验室大褂'],
+    ['Skin_02_Maid', '黑白女仆装'],
+    ['Skin_03_Swimsuit', '黑红运动泳装'],
+    ['Skin_04_Winter', '冬季外套与红围巾'],
+    ['Skin_05_SERN', 'SERN 未来科技装'],
+    ['Skin_06_Pajamas', '米白居家睡衣'],
+    ['Skin_07_EveningDress', '酒红色晚礼服'],
+  ].map(([id, label]) => ({
+    label,
+    type: 'radio' as const,
+    checked: settings.skinId === id,
+    click: () => {
+      settings.skinId = id;
+      saveSettings();
+      sendAgentCmd('skin', { skinId: id });
+      rebuildTrayMenu();
+    },
+  }));
+
+  const exprItems = [
+    'Neutral', 'Smile', 'Tsundere', 'Embarrassed', 'Thinking', 'Focused',
+    'Happy', 'Laugh', 'Surprised', 'Annoyed', 'Angry', 'Sleepy', 'Smirk', 'Crying',
+  ].map((expr) => ({
+    label: expr,
+    click: () => sendAgentCmd('expression', { expression: expr, playVoice: true }),
+  }));
+
+  const menu = Menu.buildFromTemplate([
+    { label: 'Project CHRISTINA — 牧瀬紅莉栖', enabled: false },
+    { type: 'separator' },
+    {
+      label: '打开控制面板 / 换装与设置',
+      click: () => {
+        if (win && !win.isDestroyed()) {
+          win.show();
+          win.webContents.send('pet:toggle-controls');
+        }
+      },
+    },
+    { label: '切换皮肤 (8套)', submenu: skinItems },
+    { label: '快速表情 + 语音', submenu: exprItems },
+    {
+      label: '播放 Amadeus 问候语音',
+      click: () => sendAgentCmd('speak', { voiceId: 'evt_amadeus', expression: 'Neutral' }),
+    },
+    { type: 'separator' },
+    {
+      label: '始终置顶',
+      type: 'checkbox',
+      checked: settings.alwaysOnTop,
+      click: (item) => {
+        settings.alwaysOnTop = item.checked;
+        saveSettings();
+        if (win && !win.isDestroyed()) win.setAlwaysOnTop(settings.alwaysOnTop, 'floating');
+      },
+    },
+    {
+      label: '锁定点击穿透 (Cmd/Ctrl+Shift+L)',
+      type: 'checkbox',
+      checked: settings.clickThroughLocked,
+      click: (item) => {
+        settings.clickThroughLocked = item.checked;
+        saveSettings();
+        if (win && !win.isDestroyed()) {
+          win.setIgnoreMouseEvents(settings.clickThroughLocked, { forward: true });
+          win.webContents.send('pet:click-through-changed', settings.clickThroughLocked);
+        }
+      },
+    },
+    {
+      label: '显示 / 隐藏桌宠 (Cmd/Ctrl+Shift+H)',
+      click: () => {
+        if (!win || win.isDestroyed()) return;
+        if (win.isVisible()) win.hide();
+        else win.show();
+      },
+    },
+    {
+      label: '开机自动启动',
+      type: 'checkbox',
+      checked: settings.openAtLogin,
+      click: (item) => {
+        settings.openAtLogin = item.checked;
+        saveSettings();
+        app.setLoginItemSettings({ openAtLogin: settings.openAtLogin });
+      },
+    },
+    { type: 'separator' },
+    { label: '退出 Project CHRISTINA', click: () => app.quit() },
+  ]);
+  tray.setContextMenu(menu);
+}
+
+/** Optional live Colab Gradio Qwen3-TTS bridge (over HTTP/1.1 curl to avoid proxy H2 stalls) */
+function callColabGradioTts(endpoint: string, text: string, speaker: string, language: string): Promise<{ ok: boolean; audioBase64?: string; mimeType?: string; error?: string }> {
+  return new Promise((resolve) => {
+    const cleanBase = endpoint.replace(/\/$/, '');
+    const payload = JSON.stringify({ data: [text, speaker, language] });
+    execFile(
+      'curl',
+      ['-sS', '--http1.1', '--max-time', '25', '-X', 'POST', `${cleanBase}/gradio_api/call/synthesize`, '-H', 'Content-Type: application/json', '-d', payload],
+      { maxBuffer: 2 * 1024 * 1024 },
+      (err, stdout) => {
+        if (err) return resolve({ ok: false, error: `Colab TTS unreachable: ${err.message}` });
+        try {
+          const { event_id } = JSON.parse(stdout);
+          if (!event_id) return resolve({ ok: false, error: 'Missing event_id from Gradio' });
+          execFile(
+            'curl',
+            ['-sS', '--http1.1', '--max-time', '75', `${cleanBase}/gradio_api/call/synthesize/${event_id}`],
+            { maxBuffer: 4 * 1024 * 1024 },
+            (err2, sseOut) => {
+              if (err2) return resolve({ ok: false, error: err2.message });
+              const lines = sseOut.split('\n');
+              let audioUrl = '';
+              for (let i = 0; i < lines.length; i++) {
+                if (lines[i].startsWith('event: complete') && lines[i + 1]?.startsWith('data: ')) {
+                  const arr = JSON.parse(lines[i + 1].slice(6));
+                  audioUrl = arr?.[0]?.url || (arr?.[0]?.path ? `${cleanBase}/gradio_api/file=${arr[0].path}` : '');
+                }
+              }
+              if (!audioUrl) return resolve({ ok: false, error: 'No audio URL from Colab Gradio' });
+              execFile(
+                'curl',
+                ['-sS', '--http1.1', '--max-time', '45', '-L', audioUrl],
+                { encoding: 'buffer', maxBuffer: 15 * 1024 * 1024 },
+                (err3, buf) => {
+                  if (err3) return resolve({ ok: false, error: err3.message });
+                  resolve({ ok: true, audioBase64: buf.toString('base64'), mimeType: 'audio/wav' });
+                },
+              );
+            },
+          );
+        } catch (e: any) {
+          resolve({ ok: false, error: e?.message || 'Parse error' });
+        }
+      },
+    );
+  });
+}
+
+function registerIpcAndShortcuts(): void {
+  ipcMain.on('pet:ignore-mouse', (_e, ignore: boolean) => {
+    if (!win || win.isDestroyed()) return;
+    if (settings.clickThroughLocked) {
+      win.setIgnoreMouseEvents(true, { forward: true });
+    } else {
+      win.setIgnoreMouseEvents(ignore, { forward: true });
+    }
+  });
+
+  ipcMain.on('pet:move-by', (_e, { dx, dy }: { dx: number; dy: number }) => {
+    if (!win || win.isDestroyed()) return;
+    const [x, y] = win.getPosition();
+    win.setPosition(Math.round(x + dx), Math.round(y + dy), false);
+  });
+
+  ipcMain.on('pet:set-scale', (_e, scale: number) => {
+    settings.scale = Math.max(0.55, Math.min(1.8, scale));
+    saveSettings();
+    applyWindowSizeForScale(settings.scale);
+  });
+
+  ipcMain.on('pet:set-always-on-top', (_e, onTop: boolean) => {
+    settings.alwaysOnTop = !!onTop;
+    saveSettings();
+    if (win && !win.isDestroyed()) win.setAlwaysOnTop(settings.alwaysOnTop, 'floating');
+    rebuildTrayMenu();
+  });
+
+  ipcMain.on('pet:set-open-at-login', (_e, enabled: boolean) => {
+    settings.openAtLogin = !!enabled;
+    saveSettings();
+    app.setLoginItemSettings({ openAtLogin: settings.openAtLogin });
+    rebuildTrayMenu();
+  });
+
+  ipcMain.on('pet:hide', () => win && !win.isDestroyed() && win.hide());
+  ipcMain.on('pet:show', () => win && !win.isDestroyed() && win.show());
+
+  ipcMain.on('pet:status-report', (_e, status: Record<string, unknown>) => {
+    latestRendererStatus = { ...latestRendererStatus, ...status, updatedAt: Date.now() };
+    apiServer?.broadcast('status', latestRendererStatus);
+  });
+
+  ipcMain.handle('pet:get-settings', () => settings);
+  ipcMain.handle('pet:save-settings', (_e, patch: Partial<PersistedSettings>) => {
+    settings = { ...settings, ...patch };
+    saveSettings();
+    rebuildTrayMenu();
+  });
+  ipcMain.handle('pet:get-api-info', () => apiServer?.getInfo() ?? { host: '127.0.0.1', port: settings.apiPort, token: '' });
+  ipcMain.handle('pet:colab-tts', async (_e, req: { endpoint: string; text: string; speaker: string; language: string }) => {
+    return callColabGradioTts(req.endpoint || settings.colabGradioUrl, req.text, req.speaker || 'kurisu', req.language || 'Japanese');
+  });
+
+  // Global shortcuts (Section 16)
+  globalShortcut.register('CommandOrControl+Shift+H', () => {
+    if (!win || win.isDestroyed()) return;
+    if (win.isVisible()) win.hide();
+    else win.show();
+  });
+  globalShortcut.register('CommandOrControl+Shift+L', () => {
+    settings.clickThroughLocked = !settings.clickThroughLocked;
+    saveSettings();
+    if (win && !win.isDestroyed()) {
+      win.setIgnoreMouseEvents(settings.clickThroughLocked, { forward: true });
+      win.webContents.send('pet:click-through-changed', settings.clickThroughLocked);
+    }
+    rebuildTrayMenu();
+  });
+}
+
+async function startApiServer(): Promise<void> {
+  const portEnv = process.env.CHRISTINA_API_PORT ? Number(process.env.CHRISTINA_API_PORT) : settings.apiPort;
+  const tokenEnv = process.env.CHRISTINA_API_TOKEN || undefined;
+
+  apiServer = new LocalAgentApiServer(
+    {
+      getStatus: () => ({
+        ...latestRendererStatus,
+        visible: win ? win.isVisible() : false,
+        scale: settings.scale,
+        alwaysOnTop: settings.alwaysOnTop,
+        clickThroughLocked: settings.clickThroughLocked,
+        uptimeSec: Math.round(process.uptime()),
+      }),
+      getSkins: () => [
+        'Skin_00_Default', 'Skin_01_LabCoat', 'Skin_02_Maid', 'Skin_03_Swimsuit',
+        'Skin_04_Winter', 'Skin_05_SERN', 'Skin_06_Pajamas', 'Skin_07_EveningDress',
+      ],
+      getExpressions: () => [
+        'Neutral', 'Thinking', 'Curious', 'Confused', 'Surprised', 'Annoyed', 'Angry',
+        'Tsundere', 'Embarrassed', 'Smirk', 'Smile', 'Happy', 'Laugh', 'Sad', 'Crying',
+        'Tired', 'Sleepy', 'Disdain', 'Focused', 'Determined',
+      ],
+      getMotions: () => [
+        'idle', 'observe', 'think', 'greeting', 'arms_crossed', 'hair_tuck', 'stretch',
+        'yawn', 'nod', 'shake_head', 'sit_edge', 'desk_sleep', 'laptop_work',
+        'read_notes', 'check_phone', 'drink_dr_pepper', 'zone_out', 'typing', 'look_user',
+      ],
+      getVoices: () => {
+        try {
+          const candidates = [
+            path.join(__dirname, '../dist/voices/voices_manifest.json'),
+            path.join(__dirname, '../public/voices/voices_manifest.json'),
+          ];
+          for (const p of candidates) {
+            if (fs.existsSync(p)) {
+              const m = JSON.parse(fs.readFileSync(p, 'utf-8'));
+              return m.voices.map((v: any) => ({ id: v.id, expression: v.expression, speaker: v.speaker, language: v.language, subtitle: v.subtitle }));
+            }
+          }
+        } catch {}
+        return [];
+      },
+      onCommand: async (cmd, payload) => {
+        if (cmd === 'speak' && payload.useColabTts && typeof payload.text === 'string') {
+          const ttsRes = await callColabGradioTts(
+            settings.colabGradioUrl,
+            payload.text,
+            String(payload.speaker || 'kurisu'),
+            String(payload.language || 'Japanese'),
+          );
+          if (ttsRes.ok && ttsRes.audioBase64) {
+            sendAgentCmd('speak', { ...payload, audioBase64: ttsRes.audioBase64, mimeType: ttsRes.mimeType });
+            return { delivered: true, synthesizedViaColab: true };
+          }
+        }
+        sendAgentCmd(cmd, payload);
+        return { delivered: true, cmd };
+      },
+      onShow: () => win && !win.isDestroyed() && win.show(),
+      onHide: () => win && !win.isDestroyed() && win.hide(),
+    },
+    portEnv,
+    tokenEnv,
+  );
+  const info = await apiServer.start();
+  console.log(`[CHRISTINA API] Listening on http://${info.host}:${info.port} (auth enabled)`);
+}
+
+app.whenReady().then(async () => {
+  registerIpcAndShortcuts();
+  await startApiServer();
+  createMainWindow();
+  try {
+    tray = new Tray(createTrayIcon());
+    tray.setToolTip('Project CHRISTINA — 牧瀬紅莉栖 Live2D 桌宠');
+    rebuildTrayMenu();
+  } catch (e) {
+    console.warn('Tray unavailable in headless environment:', e);
+  }
+});
+
+app.on('will-quit', async () => {
+  globalShortcut.unregisterAll();
+  if (cursorTimer) clearInterval(cursorTimer);
+  await apiServer?.stop();
+});
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit();
+});
