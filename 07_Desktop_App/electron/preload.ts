@@ -15,12 +15,22 @@ export interface ChristinaBridge {
   saveSettings: (patch: Record<string, unknown>) => Promise<void>;
   getApiInfo: () => Promise<{ host: string; port: number; token: string }>;
   synthesizeColabTts: (req: { endpoint: string; text: string; speaker: string; language: string }) => Promise<{ ok: boolean; audioBase64?: string; mimeType?: string; error?: string }>;
+  pickFile: (opts?: { title?: string; filters?: { name: string; extensions: string[] }[] }) => Promise<string>;
+  pickDirectory: (opts?: { title?: string }) => Promise<string>;
+  getAiRuntimeStatus: () => Promise<{ llamaRunning: boolean; localTtsRunning: boolean }>;
+  startLocalLlama: (cfg?: Record<string, unknown>) => Promise<{ ok: boolean; endpoint?: string; error?: string }>;
+  stopLocalLlama: () => Promise<{ ok: boolean }>;
+  startLocalTts: (cfg?: Record<string, unknown>) => Promise<{ ok: boolean; status?: any; error?: string }>;
+  stopLocalTts: () => Promise<{ ok: boolean }>;
+  getAiTelemetryPreview: () => Promise<{ ok: boolean; telemetry?: any; error?: string }>;
+  runAiChat: (req: { userMessage?: string; requestScreen?: boolean; requestTelemetry?: boolean; cfgOverride?: Record<string, unknown> }) => Promise<any>;
   reportStatus: (status: Record<string, unknown>) => void;
   onGlobalCursor: (cb: (pos: { normX: number; normY: number }) => void) => () => void;
   onAgentCommand: (cb: (msg: { cmd: string; payload: Record<string, unknown> }) => void) => () => void;
   onToggleControls: (cb: () => void) => () => void;
   onClickThroughChanged: (cb: (locked: boolean) => void) => () => void;
   onStatusChipChanged: (cb: (visible: boolean) => void) => () => void;
+  onQuickPillsChanged: (cb: (visible: boolean) => void) => () => void;
 }
 
 const bridge: ChristinaBridge = {
@@ -38,6 +48,15 @@ const bridge: ChristinaBridge = {
   saveSettings: (patch) => ipcRenderer.invoke('pet:save-settings', patch),
   getApiInfo: () => ipcRenderer.invoke('pet:get-api-info'),
   synthesizeColabTts: (req) => ipcRenderer.invoke('pet:colab-tts', req),
+  pickFile: (opts) => ipcRenderer.invoke('pet:pick-file', opts),
+  pickDirectory: (opts) => ipcRenderer.invoke('pet:pick-directory', opts),
+  getAiRuntimeStatus: () => ipcRenderer.invoke('pet:ai-runtime-status'),
+  startLocalLlama: (cfg) => ipcRenderer.invoke('pet:ai-start-llama', cfg),
+  stopLocalLlama: () => ipcRenderer.invoke('pet:ai-stop-llama'),
+  startLocalTts: (cfg) => ipcRenderer.invoke('pet:ai-start-local-tts', cfg),
+  stopLocalTts: () => ipcRenderer.invoke('pet:ai-stop-local-tts'),
+  getAiTelemetryPreview: () => ipcRenderer.invoke('pet:ai-telemetry-preview'),
+  runAiChat: (req) => ipcRenderer.invoke('pet:ai-chat', req),
   reportStatus: (status) => ipcRenderer.send('pet:status-report', status),
   onGlobalCursor: (cb) => {
     const listener = (_e: unknown, pos: { normX: number; normY: number }) => cb(pos);
@@ -63,6 +82,11 @@ const bridge: ChristinaBridge = {
     const listener = (_e: unknown, visible: boolean) => cb(visible);
     ipcRenderer.on('pet:status-chip-changed', listener);
     return () => ipcRenderer.removeListener('pet:status-chip-changed', listener);
+  },
+  onQuickPillsChanged: (cb) => {
+    const listener = (_e: unknown, visible: boolean) => cb(visible);
+    ipcRenderer.on('pet:quick-pills-changed', listener);
+    return () => ipcRenderer.removeListener('pet:quick-pills-changed', listener);
   },
 };
 

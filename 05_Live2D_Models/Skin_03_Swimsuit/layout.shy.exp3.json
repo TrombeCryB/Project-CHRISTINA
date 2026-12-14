@@ -19,16 +19,6 @@
             "Blend": "Overwrite"
         },
         {
-            "Id": "ParamEyeLSquint",
-            "Value": 0.35,
-            "Blend": "Overwrite"
-        },
-        {
-            "Id": "ParamEyeRSquint",
-            "Value": 0.35,
-            "Blend": "Overwrite"
-        },
-        {
             "Id": "ParamBrowLAngle",
             "Value": 0.5,
             "Blend": "Overwrite"

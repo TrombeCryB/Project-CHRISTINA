@@ -11,6 +11,10 @@ export interface VoiceEntry {
   expression: string;
   speaker: 'kurisu' | 'amadeus' | 'phone';
   language: string;
+  source?: '2009_original' | 'ai_tts';
+  sourceTag?: string;
+  gameVoiceId?: string;
+  situations?: string[];
   text: string;
   subtitle: string;
   subtitleCn?: string;
@@ -23,6 +27,8 @@ export interface VoiceManifest {
   model_id: string;
   gradio_endpoint?: string;
   count: number;
+  official_2009_count?: number;
+  ai_unique_count?: number;
   voices: VoiceEntry[];
 }
 
@@ -39,7 +45,8 @@ export interface LipSyncSample {
 export class VoiceEngine {
   private manifest: VoiceManifest | null = null;
   private voiceMap = new Map<string, VoiceEntry>();
-  private expressionVoiceMap = new Map<string, VoiceEntry>();
+  private expressionVoicesMap = new Map<string, VoiceEntry[]>();
+  private lastPlayedByKey = new Map<string, string>();
 
   private audioCtx: AudioContext | null = null;
   private analyser: AnalyserNode | null = null;
@@ -68,11 +75,14 @@ export class VoiceEngine {
       const data = (await res.json()) as VoiceManifest;
       this.manifest = data;
       this.voiceMap.clear();
-      this.expressionVoiceMap.clear();
+      this.expressionVoicesMap.clear();
       for (const v of data.voices) {
         this.voiceMap.set(v.id, v);
-        if (v.category === 'expression' && !this.expressionVoiceMap.has(v.expression)) {
-          this.expressionVoiceMap.set(v.expression, v);
+        // Group all official 2009 & expression clips per expression so clicking rotates naturally!
+        if (v.source === '2009_original' || v.category === 'expression') {
+          const list = this.expressionVoicesMap.get(v.expression) ?? [];
+          list.push(v);
+          this.expressionVoicesMap.set(v.expression, list);
         }
       }
       return data;
@@ -151,9 +161,47 @@ export class VoiceEngine {
   }
 
   async playForExpression(expression: string): Promise<boolean> {
-    const entry = this.expressionVoiceMap.get(expression);
-    if (!entry) return false;
-    return this.playVoiceId(entry.id);
+    const list = this.expressionVoicesMap.get(expression);
+    if (!list || list.length === 0) return false;
+    const prevId = this.lastPlayedByKey.get(`expr:${expression}`);
+    const pool = list.length > 1 ? list.filter((v) => v.id !== prevId) : list;
+    const chosen = pool[Math.floor(Math.random() * pool.length)] ?? list[0];
+    this.lastPlayedByKey.set(`expr:${expression}`, chosen.id);
+    return this.playVoiceId(chosen.id);
+  }
+
+  async playBySituation(situationTag: string, fallbackExpression?: string, customSubtitleJp?: string, customSubtitleCn?: string): Promise<VoiceEntry | null> {
+    const all = this.getVoices().filter((v) => v.source === '2009_original');
+    const bySit = all.filter((v) => Array.isArray(v.situations) && v.situations.includes(situationTag));
+    const byExpr = fallbackExpression ? all.filter((v) => v.expression === fallbackExpression) : [];
+    const list = bySit.length > 0 ? bySit : (byExpr.length > 0 ? byExpr : all);
+    if (list.length === 0) return null;
+    const key = `sit:${situationTag}`;
+    const prevId = this.lastPlayedByKey.get(key);
+    const pool = list.length > 1 ? list.filter((v) => v.id !== prevId) : list;
+    const chosen = pool[Math.floor(Math.random() * pool.length)] ?? list[0];
+    this.lastPlayedByKey.set(key, chosen.id);
+    const displayEntry: VoiceEntry = {
+      ...chosen,
+      subtitle: customSubtitleJp || chosen.subtitle,
+      subtitleCn: customSubtitleCn ?? chosen.subtitleCn,
+    };
+    await this.playAudioUrl(`./voices/${chosen.file}`, displayEntry.subtitle, displayEntry);
+    return chosen;
+  }
+
+  async playRandomOfficial(categories?: string[]): Promise<VoiceEntry | null> {
+    const all = this.getVoices().filter((v) => v.source === '2009_original');
+    const filtered = categories && categories.length > 0 ? all.filter((v) => categories.includes(v.category)) : all;
+    const list = filtered.length > 0 ? filtered : all;
+    if (list.length === 0) return null;
+    const key = `cat:${(categories ?? ['all']).join(',')}`;
+    const prevId = this.lastPlayedByKey.get(key);
+    const pool = list.length > 1 ? list.filter((v) => v.id !== prevId) : list;
+    const chosen = pool[Math.floor(Math.random() * pool.length)] ?? list[0];
+    this.lastPlayedByKey.set(key, chosen.id);
+    await this.playVoiceId(chosen.id);
+    return chosen;
   }
 
   async playAudioUrl(url: string, subtitle = '', entry?: VoiceEntry): Promise<boolean> {

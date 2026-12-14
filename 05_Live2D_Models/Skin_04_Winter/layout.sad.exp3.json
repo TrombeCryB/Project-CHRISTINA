@@ -29,16 +29,6 @@
             "Blend": "Add"
         },
         {
-            "Id": "ParamEyeLForm",
-            "Value": -0.8,
-            "Blend": "Overwrite"
-        },
-        {
-            "Id": "ParamEyeRForm",
-            "Value": -0.8,
-            "Blend": "Overwrite"
-        },
-        {
             "Id": "ParamBrowLAngle",
             "Value": 0.9,
             "Blend": "Overwrite"

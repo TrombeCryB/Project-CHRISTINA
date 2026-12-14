@@ -29,16 +29,6 @@
             "Blend": "Add"
         },
         {
-            "Id": "ParamEyeLSmile",
-            "Value": 1.0,
-            "Blend": "Overwrite"
-        },
-        {
-            "Id": "ParamEyeRSmile",
-            "Value": 1.0,
-            "Blend": "Overwrite"
-        },
-        {
             "Id": "ParamBrowLAngle",
             "Value": 0.2,
             "Blend": "Add"

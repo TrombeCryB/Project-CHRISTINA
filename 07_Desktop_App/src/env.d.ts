@@ -16,6 +16,7 @@ declare global {
       setView: (zoom: number, x?: number, y?: number) => void;
       setViewMode: (mode: 'full' | 'bust') => void;
       setArmPose: (mode: 'auto' | 'relaxed' | 'crossed') => void;
+      setShowQuickPills: (visible: boolean) => void;
       clearView: () => void;
     };
   }

@@ -195,50 +195,41 @@ export class Live2DEngine {
     }
   }
 
-  private isRebootModel(p: any, skinId = this.currentSkinId): boolean {
+  private hasDualArmPose(p: any, skinId = this.currentSkinId): boolean {
     if (skinId.includes('Reboot')) return true;
     return Array.isArray(p?.parameters) && p.parameters.includes('ParamPoseRelaxed');
   }
 
+  private isEmoteUnifiedModel(_p: any, _skinId = this.currentSkinId): boolean {
+    // All 10 skins now share the official Steins;Gate Re:Boot HD head + unified E-mote 2.5D rigging logic
+    return true;
+  }
+
   private applyPoseToPlayer(p: any, pose: LivePoseState, skinId = this.currentSkinId): void {
-    const isReboot = this.isRebootModel(p, skinId);
-    p.setParameter('ParamAngleX', isReboot ? Math.max(-18, Math.min(18, pose.angleX)) : pose.angleX);
-    p.setParameter('ParamAngleY', isReboot ? Math.max(-12, Math.min(12, pose.angleY)) : pose.angleY);
-    p.setParameter('ParamAngleZ', isReboot ? Math.max(-10, Math.min(10, pose.angleZ)) : pose.angleZ);
-    p.setParameter('ParamBodyAngleX', isReboot ? Math.max(-7, Math.min(7, pose.bodyX)) : pose.bodyX);
-    p.setParameter('ParamBodyAngleY', isReboot ? Math.max(-4.5, Math.min(4.5, pose.bodyY)) : pose.bodyY);
-    p.setParameter('ParamBodyAngleZ', isReboot ? Math.max(-5, Math.min(5, pose.bodyZ)) : pose.bodyZ);
-    p.setParameter('ParamBodyLean', isReboot ? Math.max(-4, Math.min(4, pose.bodyLean)) : pose.bodyLean);
+    const isUnified = this.isEmoteUnifiedModel(p, skinId);
+    const hasDualPose = this.hasDualArmPose(p, skinId);
+    p.setParameter('ParamAngleX', isUnified ? Math.max(-18, Math.min(18, pose.angleX)) : pose.angleX);
+    p.setParameter('ParamAngleY', isUnified ? Math.max(-12, Math.min(12, pose.angleY)) : pose.angleY);
+    p.setParameter('ParamAngleZ', isUnified ? Math.max(-10, Math.min(10, pose.angleZ)) : pose.angleZ);
+    p.setParameter('ParamBodyAngleX', isUnified ? Math.max(-7, Math.min(7, pose.bodyX)) : pose.bodyX);
+    p.setParameter('ParamBodyAngleY', isUnified ? Math.max(-4.5, Math.min(4.5, pose.bodyY)) : pose.bodyY);
+    p.setParameter('ParamBodyAngleZ', isUnified ? Math.max(-5, Math.min(5, pose.bodyZ)) : pose.bodyZ);
+    p.setParameter('ParamBodyLean', isUnified ? Math.max(-4, Math.min(4, pose.bodyLean)) : pose.bodyLean);
     p.setParameter('ParamEyeLOpen', pose.eyeLOpen);
     p.setParameter('ParamEyeROpen', pose.eyeROpen);
     p.setParameter('ParamEyeBallX', pose.eyeBallX);
     p.setParameter('ParamEyeBallY', pose.eyeBallY);
     p.setParameter('ParamMouthOpenY', pose.mouthOpenY);
     p.setParameter('ParamMouthForm', pose.mouthForm);
-    p.setParameter('ParamCheek', isReboot ? 0 : pose.cheek);
+    // Keep ParamCheek=0 on all unified Re:Boot head rigs so GPU-masked Multiply ParamBlush never doubles
+    p.setParameter('ParamCheek', isUnified ? 0 : pose.cheek);
     p.setParameter('ParamBlush', pose.blush);
     p.setParameter('ParamTears', pose.tears);
     p.setParameter('ParamSweat', pose.sweat);
     p.setParameter('ParamGloom', pose.gloom);
-    if (isReboot) {
+    if (hasDualPose) {
       p.setParameter('ParamPoseRelaxed', pose.armPose === 0 ? 1 : 0);
       p.setParameter('ParamPoseCrossed', pose.armPose === 1 ? 1 : 0);
-    } else {
-      p.setParameter('ParamSkelUpperBody', pose.skelUpperBody);
-      p.setParameter('ParamSkelLowerBody', pose.skelLowerBody);
-      p.setParameter('ParamArmLA', pose.armLA);
-      p.setParameter('ParamArmLB', pose.armLB);
-      p.setParameter('ParamHandL', pose.handL);
-      p.setParameter('ParamArmRA', pose.armRA);
-      p.setParameter('ParamArmRB', pose.armRB);
-      p.setParameter('ParamHandR', pose.handR);
-      p.setParameter('ParamLegLA', pose.legLA);
-      p.setParameter('ParamLegLB', pose.legLB);
-      p.setParameter('ParamFootL', pose.footL);
-      p.setParameter('ParamLegRA', pose.legRA);
-      p.setParameter('ParamLegRB', pose.legRB);
-      p.setParameter('ParamFootR', pose.footR);
-      p.setParameter('ParamSkelKneesIn', pose.skelKneesIn);
     }
   }
 
@@ -338,15 +329,16 @@ export class Live2DEngine {
         const frame = this.onFrameUpdate(dt);
         const { exprParams, headBias, motion, lip, gaze, armPose = 0 } = frame;
         const p = this.player;
-        const isReboot = this.isRebootModel(p);
+        const isUnified = this.isEmoteUnifiedModel(p);
+        const hasDualPose = this.hasDualArmPose(p);
 
         const rawAngleX = motion.angleX + headBias.x;
         const rawAngleY = motion.angleY + headBias.y;
         const rawAngleZ = motion.angleZ + headBias.z;
-        // Official E-mote Re:Boot 3/4 head stays crisp & proportional within natural yaw/pitch/roll bounds
-        const angleX = isReboot ? Math.max(-18, Math.min(18, rawAngleX * 0.72)) : Math.max(-30, Math.min(30, rawAngleX));
-        const angleY = isReboot ? Math.max(-12, Math.min(12, rawAngleY * 0.75)) : Math.max(-20, Math.min(20, rawAngleY));
-        const angleZ = isReboot ? Math.max(-10, Math.min(10, rawAngleZ * 0.65)) : Math.max(-30, Math.min(30, rawAngleZ));
+        // Official E-mote Re:Boot 3/4 head stays crisp & proportional within natural yaw/pitch/roll bounds across all 10 skins
+        const angleX = isUnified ? Math.max(-18, Math.min(18, rawAngleX * 0.72)) : Math.max(-30, Math.min(30, rawAngleX));
+        const angleY = isUnified ? Math.max(-12, Math.min(12, rawAngleY * 0.75)) : Math.max(-20, Math.min(20, rawAngleY));
+        const angleZ = isUnified ? Math.max(-10, Math.min(10, rawAngleZ * 0.65)) : Math.max(-30, Math.min(30, rawAngleZ));
 
         const baseEyeL = exprParams.ParamEyeLOpen ?? 1;
         const baseEyeR = exprParams.ParamEyeROpen ?? 1;
@@ -392,17 +384,17 @@ export class Live2DEngine {
         p.setParameter('ParamO', lip.vowelO);
 
         // Native GPU Face-Clipped Expression Variants (Multiply blush/gloom + clipped hair shadow/tears!)
-        p.setParameter('ParamCheek', isReboot ? 0 : (exprParams.ParamCheek ?? 0));
+        p.setParameter('ParamCheek', isUnified ? 0 : (exprParams.ParamCheek ?? 0));
         p.setParameter('ParamBlush', blushVal);
         p.setParameter('ParamTears', tearsVal);
         p.setParameter('ParamSweat', sweatVal);
         p.setParameter('ParamGloom', exprParams.ParamGloom ?? 0);
 
-        // Body Deformers: E-mote unified 2.5D + official Pose A/B switch for Re:Boot; full skeleton for Classic skins
-        const bodyX = isReboot ? Math.max(-7, Math.min(7, motion.bodyX * 0.65)) : motion.bodyX;
-        const bodyY = isReboot ? Math.max(-4.5, Math.min(4.5, motion.bodyY * 0.6)) : motion.bodyY;
-        const bodyZ = isReboot ? Math.max(-5, Math.min(5, motion.bodyZ * 0.6)) : motion.bodyZ;
-        const bodyLean = isReboot ? Math.max(-4, Math.min(4, motion.bodyLean * 0.55)) : motion.bodyLean;
+        // Unified Official E-mote 2.5D Body Deformers across all 10 skins + Dual Arm Pose switching on Re:Boot skins
+        const bodyX = isUnified ? Math.max(-7, Math.min(7, motion.bodyX * 0.65)) : motion.bodyX;
+        const bodyY = isUnified ? Math.max(-4.5, Math.min(4.5, motion.bodyY * 0.6)) : motion.bodyY;
+        const bodyZ = isUnified ? Math.max(-5, Math.min(5, motion.bodyZ * 0.6)) : motion.bodyZ;
+        const bodyLean = isUnified ? Math.max(-4, Math.min(4, motion.bodyLean * 0.55)) : motion.bodyLean;
 
         p.setParameter('ParamBodyAngleX', bodyX);
         p.setParameter('ParamBodyAngleY', bodyY);
@@ -410,33 +402,15 @@ export class Live2DEngine {
         p.setParameter('ParamBodyLean', bodyLean);
         p.setParameter('ParamBreath', motion.breath);
 
-        if (isReboot) {
+        if (hasDualPose) {
           p.setParameter('ParamPoseRelaxed', armPose === 0 ? 1 : 0);
           p.setParameter('ParamPoseCrossed', armPose === 1 ? 1 : 0);
-        } else {
-          p.setParameter('ParamArmLSwing', motion.armLSwing);
-          p.setParameter('ParamArmRSwing', motion.armRSwing);
-          p.setParameter('ParamSkelUpperBody', motion.skelUpperBody);
-          p.setParameter('ParamSkelLowerBody', motion.skelLowerBody);
-          p.setParameter('ParamArmLA', motion.armLA);
-          p.setParameter('ParamArmLB', motion.armLB);
-          p.setParameter('ParamHandL', motion.handL);
-          p.setParameter('ParamArmRA', motion.armRA);
-          p.setParameter('ParamArmRB', motion.armRB);
-          p.setParameter('ParamHandR', motion.handR);
-          p.setParameter('ParamLegLA', motion.legLA);
-          p.setParameter('ParamLegLB', motion.legLB);
-          p.setParameter('ParamFootL', motion.footL);
-          p.setParameter('ParamLegRA', motion.legRA);
-          p.setParameter('ParamLegRB', motion.legRB);
-          p.setParameter('ParamFootR', motion.footR);
-          p.setParameter('ParamSkelKneesIn', motion.skelKneesIn);
         }
 
         p.wind(motion.windX, motion.windY);
         if (!this.viewOverride) {
           const base = this.getBaseView();
-          const offY = isReboot ? Math.max(-8, Math.min(12, motion.canvasOffsetY * 0.45)) : motion.canvasOffsetY;
+          const offY = isUnified ? Math.max(-8, Math.min(12, motion.canvasOffsetY * 0.45)) : motion.canvasOffsetY;
           p.view.y = base.y + offY;
         }
 

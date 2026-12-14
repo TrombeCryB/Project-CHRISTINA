@@ -8,9 +8,7 @@
 			"layout.4096/texture_02.png",
 			"layout.4096/texture_03.png",
 			"layout.4096/texture_04.png",
-			"layout.4096/texture_05.png",
-			"layout.4096/texture_06.png",
-			"layout.4096/texture_07.png"
+			"layout.4096/texture_05.png"
 		],
 		"Physics": "layout.physics3.json",
 		"DisplayInfo": "layout.cdi3.json",
@@ -34,10 +32,6 @@
 			{
 				"Name": "害羞",
 				"File": "layout.shy.exp3.json"
-			},
-			{
-				"Name": "困倦",
-				"File": "layout.sleepy.exp3.json"
 			},
 			{
 				"Name": "阴沉",

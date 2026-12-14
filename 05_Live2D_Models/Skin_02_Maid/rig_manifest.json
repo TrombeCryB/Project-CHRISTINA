@@ -1,90 +1,13 @@
 {
   "skin_id": "Skin_02_Maid",
-  "built_at": "2026-12-14T12:40:21Z",
+  "built_at": "2026-12-14T16:42:01Z",
   "preset_group": "modern-full",
   "skeleton": {
-    "enabled": true,
-    "bone_count": 15,
-    "binding_count": 0,
-    "bones": [
-      {
-        "id": "upper_body",
-        "name": "上身",
-        "parent": null
-      },
-      {
-        "id": "lower_body",
-        "name": "下身",
-        "parent": null
-      },
-      {
-        "id": "head",
-        "name": "头部",
-        "parent": null
-      },
-      {
-        "id": "arm_upper_l",
-        "name": "左大臂",
-        "parent": null
-      },
-      {
-        "id": "arm_fore_l",
-        "name": "左小臂",
-        "parent": null
-      },
-      {
-        "id": "hand_l",
-        "name": "左手",
-        "parent": null
-      },
-      {
-        "id": "arm_upper_r",
-        "name": "右大臂",
-        "parent": null
-      },
-      {
-        "id": "arm_fore_r",
-        "name": "右小臂",
-        "parent": null
-      },
-      {
-        "id": "hand_r",
-        "name": "右手",
-        "parent": null
-      },
-      {
-        "id": "leg_upper_l",
-        "name": "左大腿",
-        "parent": null
-      },
-      {
-        "id": "leg_lower_l",
-        "name": "左小腿",
-        "parent": null
-      },
-      {
-        "id": "foot_l",
-        "name": "左脚",
-        "parent": null
-      },
-      {
-        "id": "leg_upper_r",
-        "name": "右大腿",
-        "parent": null
-      },
-      {
-        "id": "leg_lower_r",
-        "name": "右小腿",
-        "parent": null
-      },
-      {
-        "id": "foot_r",
-        "name": "右脚",
-        "parent": null
-      }
-    ]
+    "enabled": false,
+    "mode": "emote_25d_unified",
+    "bone_count": 0
   },
-  "parameter_count": 96,
+  "parameter_count": 64,
   "parameters": [
     {
       "id": "ParamAngleX",
@@ -130,7 +53,7 @@
       "id": "ParamEyeLOpen",
       "name": "左眼开合",
       "min": 0.0,
-      "max": 2.0,
+      "max": 1.0,
       "default": 1.0,
       "repeat": false
     },
@@ -138,7 +61,7 @@
       "id": "ParamEyeROpen",
       "name": "右眼开合",
       "min": 0.0,
-      "max": 2.0,
+      "max": 1.0,
       "default": 1.0,
       "repeat": false
     },
@@ -162,54 +85,6 @@
       "id": "ParamEyeBallForm",
       "name": "果冻眼",
       "min": -1.0,
-      "max": 1.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamEyeLSmile",
-      "name": "左眼微笑",
-      "min": 0.0,
-      "max": 1.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamEyeRSmile",
-      "name": "右眼微笑",
-      "min": 0.0,
-      "max": 1.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamEyeLForm",
-      "name": "左眼形",
-      "min": -1.0,
-      "max": 1.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamEyeRForm",
-      "name": "右眼形",
-      "min": -1.0,
-      "max": 1.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamEyeLSquint",
-      "name": "左眼眯眼",
-      "min": 0.0,
-      "max": 1.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamEyeRSquint",
-      "name": "右眼眯眼",
-      "min": 0.0,
       "max": 1.0,
       "default": 0.0,
       "repeat": false
@@ -479,55 +354,23 @@
       "repeat": false
     },
     {
-      "id": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3639346363363534623437313a4c31",
-      "name": "前发6 左 第1段",
+      "id": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3233316537333938656166613a31",
+      "name": "前发6 第1段",
       "min": -1.0,
       "max": 1.0,
       "default": 0.0,
       "repeat": false
     },
     {
-      "id": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3639346363363534623437313a4c32",
-      "name": "前发6 左 第2段",
+      "id": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3233316537333938656166613a32",
+      "name": "前发6 第2段",
       "min": -1.0,
       "max": 1.0,
       "default": 0.0,
       "repeat": false
     },
     {
-      "id": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3639346363363534623437313a4331",
-      "name": "前发6 中 第1段",
-      "min": -1.0,
-      "max": 1.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3639346363363534623437313a4332",
-      "name": "前发6 中 第2段",
-      "min": -1.0,
-      "max": 1.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3639346363363534623437313a5231",
-      "name": "前发6 右 第1段",
-      "min": -1.0,
-      "max": 1.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3639346363363534623437313a5232",
-      "name": "前发6 右 第2段",
-      "min": -1.0,
-      "max": 1.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3639346363363534623437313a59",
+      "id": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3233316537333938656166613a59",
       "name": "前发6 弹跳",
       "min": -1.0,
       "max": 1.0,
@@ -615,22 +458,6 @@
       "repeat": false
     },
     {
-      "id": "ParamEyeLBounce",
-      "name": "左眼余震",
-      "min": -1.0,
-      "max": 1.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamEyeRBounce",
-      "name": "右眼余震",
-      "min": -1.0,
-      "max": 1.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
       "id": "ParamBrowLSpring",
       "name": "左眉 弹动",
       "min": -1.0,
@@ -671,22 +498,6 @@
       "repeat": false
     },
     {
-      "id": "ParamArmLSwing",
-      "name": "左臂 摆动",
-      "min": -1.0,
-      "max": 1.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamArmRSwing",
-      "name": "右臂 摆动",
-      "min": -1.0,
-      "max": 1.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
       "id": "ParamBlush",
       "name": "ParamBlush",
       "min": 0.0,
@@ -709,158 +520,14 @@
       "max": 1.0,
       "default": 0.0,
       "repeat": false
-    },
-    {
-      "id": "ParamSkelUpperBody",
-      "name": "上身",
-      "min": -30.0,
-      "max": 30.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamArmLA",
-      "name": "左大臂",
-      "min": -90.0,
-      "max": 150.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamArmLB",
-      "name": "左小臂",
-      "min": -150.0,
-      "max": 150.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamHandL",
-      "name": "左手",
-      "min": -90.0,
-      "max": 90.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamArmRA",
-      "name": "右大臂",
-      "min": -90.0,
-      "max": 150.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamArmRB",
-      "name": "右小臂",
-      "min": -150.0,
-      "max": 150.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamHandR",
-      "name": "右手",
-      "min": -90.0,
-      "max": 90.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamSkelLowerBody",
-      "name": "下身",
-      "min": -20.0,
-      "max": 20.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamLegLA",
-      "name": "左大腿",
-      "min": -60.0,
-      "max": 120.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamLegLB",
-      "name": "左小腿",
-      "min": -120.0,
-      "max": 120.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamFootL",
-      "name": "左脚",
-      "min": -60.0,
-      "max": 60.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamLegRA",
-      "name": "右大腿",
-      "min": -60.0,
-      "max": 120.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamLegRB",
-      "name": "右小腿",
-      "min": -120.0,
-      "max": 120.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamFootR",
-      "name": "右脚",
-      "min": -60.0,
-      "max": 60.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamSkelCrouch",
-      "name": "下蹲",
-      "min": 0.0,
-      "max": 1.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamSkelWeight",
-      "name": "重心转移",
-      "min": -1.0,
-      "max": 1.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamSkelKneesIn",
-      "name": "膝盖内扣",
-      "min": 0.0,
-      "max": 1.0,
-      "default": 0.0,
-      "repeat": false
-    },
-    {
-      "id": "ParamSkelHop",
-      "name": "弹起",
-      "min": 0.0,
-      "max": 1.0,
-      "default": 0.0,
-      "repeat": false
     }
   ],
   "moc3_export": {
-    "state": "92890f2c-b0e5-4528-a900-9e0dd463aeaa:3:2",
-    "revision": "revision-f9915d18fbc1b488659e09976848bf77dc70d6b74923542f01a22ba2f10efe28",
+    "state": "264dbcad-e74b-421b-8d2b-7967877a2425:3:2",
+    "revision": "revision-18f66283cba9ce7592e6965204abb24f6b22c12cfed1759b638fc0f5042470d3",
     "target": "moc3",
     "compiler": "3.13.2",
-    "directory": "/Users/trombe/kurisudesktoppet/Project_CHRISTINA/05_Live2D_Models/Skin_02_Maid",
+    "directory": "D:\\christina\\05_Live2D_Models\\Skin_02_Maid",
     "files": [
       "layout.moc3",
       "layout.cdi3.json",
@@ -870,79 +537,16 @@
       "layout.4096/texture_03.png",
       "layout.4096/texture_04.png",
       "layout.4096/texture_05.png",
-      "layout.4096/texture_06.png",
-      "layout.4096/texture_07.png",
       "layout.physics3.json",
       "layout.smile.exp3.json",
       "layout.sad.exp3.json",
       "layout.angry.exp3.json",
       "layout.surprised.exp3.json",
       "layout.shy.exp3.json",
-      "layout.sleepy.exp3.json",
       "layout.gloom.exp3.json",
       "layout.model3.json"
     ],
     "losses": [
-      {
-        "object": "ArtMeshEyebrowL",
-        "feature": "parameter_grid",
-        "handling": "approximated",
-        "note": "4-axis keyform grid exceeds the target's 3 axes"
-      },
-      {
-        "object": "ArtMeshEyebrowR",
-        "feature": "parameter_grid",
-        "handling": "approximated",
-        "note": "4-axis keyform grid exceeds the target's 3 axes"
-      },
-      {
-        "object": "ArtMeshEyelashL",
-        "feature": "parameter_grid",
-        "handling": "approximated",
-        "note": "4-axis keyform grid exceeds the target's 3 axes"
-      },
-      {
-        "object": "ArtMeshEyelashR",
-        "feature": "parameter_grid",
-        "handling": "approximated",
-        "note": "4-axis keyform grid exceeds the target's 3 axes"
-      },
-      {
-        "object": "ArtMeshEyewhiteL",
-        "feature": "parameter_grid",
-        "handling": "approximated",
-        "note": "4-axis keyform grid exceeds the target's 3 axes"
-      },
-      {
-        "object": "ArtMeshEyewhiteR",
-        "feature": "parameter_grid",
-        "handling": "approximated",
-        "note": "4-axis keyform grid exceeds the target's 3 axes"
-      },
-      {
-        "object": "modifier:m32:7365652d7468726f7567683a4172744d6573684579656c6173684c",
-        "feature": "parameter_grid",
-        "handling": "approximated",
-        "note": "4-axis keyform grid exceeds the target's 3 axes"
-      },
-      {
-        "object": "modifier:m32:7365652d7468726f7567683a4172744d6573684579656c61736852",
-        "feature": "parameter_grid",
-        "handling": "approximated",
-        "note": "4-axis keyform grid exceeds the target's 3 axes"
-      },
-      {
-        "object": "modifier:m33:7365652d7468726f7567683a4172744d65736845796562726f774c",
-        "feature": "parameter_grid",
-        "handling": "approximated",
-        "note": "4-axis keyform grid exceeds the target's 3 axes"
-      },
-      {
-        "object": "modifier:m33:7365652d7468726f7567683a4172744d65736845796562726f7752",
-        "feature": "parameter_grid",
-        "handling": "approximated",
-        "note": "4-axis keyform grid exceeds the target's 3 axes"
-      },
       {
         "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d486169724261636b466f6c6c6f77",
         "feature": "parameter_grid",
@@ -950,46 +554,34 @@
         "note": "4-axis keyform grid exceeds the target's 3 axes"
       },
       {
-        "object": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3639346363363534623437313a4c31",
+        "object": "ArtMeshFaceDetail3",
+        "feature": "blend_mode",
+        "handling": "approximated",
+        "note": "Before Cubism 5.3: multiply becomes multiply"
+      },
+      {
+        "object": "ArtMeshFaceDetail4",
+        "feature": "blend_mode",
+        "handling": "approximated",
+        "note": "Before Cubism 5.3: multiply becomes multiply"
+      },
+      {
+        "object": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3233316537333938656166613a31",
         "feature": "structure",
         "handling": "dropped",
         "note": "Parameter change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6)"
       },
       {
-        "object": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3639346363363534623437313a4c32",
+        "object": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3233316537333938656166613a32",
         "feature": "structure",
         "handling": "dropped",
         "note": "Parameter change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383-2)"
       },
       {
-        "object": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3639346363363534623437313a4331",
+        "object": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3233316537333938656166613a59",
         "feature": "structure",
         "handling": "dropped",
         "note": "Parameter change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383-3)"
-      },
-      {
-        "object": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3639346363363534623437313a4332",
-        "feature": "structure",
-        "handling": "dropped",
-        "note": "Parameter change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383-4)"
-      },
-      {
-        "object": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3639346363363534623437313a5231",
-        "feature": "structure",
-        "handling": "dropped",
-        "note": "Parameter change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383-5)"
-      },
-      {
-        "object": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3639346363363534623437313a5232",
-        "feature": "structure",
-        "handling": "dropped",
-        "note": "Parameter change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383-6)"
-      },
-      {
-        "object": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3639346363363534623437313a59",
-        "feature": "structure",
-        "handling": "dropped",
-        "note": "Parameter change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383-7)"
       },
       {
         "object": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a4c31",
@@ -1142,18 +734,6 @@
         "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d4579654)"
       },
       {
-        "object": "modifier:m18:7368617265642f6465666f726d65723a4172744d6573684579656c6173684c5f536861706530",
-        "feature": "structure",
-        "handling": "dropped",
-        "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m18:7368617265642f6465666f726d65723a4172744d6573684579)"
-      },
-      {
-        "object": "modifier:m18:7368617265642f6465666f726d65723a4172744d65736845796577686974654c5f536861706530",
-        "feature": "structure",
-        "handling": "dropped",
-        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m18:7368617265642f6465666f726d65723a4172744d65736845-2)"
-      },
-      {
         "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d457965536861706552",
         "feature": "structure",
         "handling": "dropped",
@@ -1170,18 +750,6 @@
         "feature": "structure",
         "handling": "dropped",
         "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d45796-3)"
-      },
-      {
-        "object": "modifier:m18:7368617265642f6465666f726d65723a4172744d6573684579656c617368525f536861706530",
-        "feature": "structure",
-        "handling": "dropped",
-        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m18:7368617265642f6465666f726d65723a4172744d65736845-3)"
-      },
-      {
-        "object": "modifier:m18:7368617265642f6465666f726d65723a4172744d6573684579657768697465525f536861706530",
-        "feature": "structure",
-        "handling": "dropped",
-        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m18:7368617265642f6465666f726d65723a4172744d65736845-4)"
       },
       {
         "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d4e6f73655368617065426f7468",
@@ -1232,7 +800,7 @@
         "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d5061697)"
       },
       {
-        "object": "modifier:m7:7368617265642f6465666f726d65723a536f75726365436861696e3a46726f6e743a31383a6c617965725f363934636336353462343731",
+        "object": "modifier:m7:7368617265642f6465666f726d65723a536f75726365436861696e3a46726f6e743a31383a6c617965725f323331653733393865616661",
         "feature": "structure",
         "handling": "dropped",
         "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m7:7368617265642f6465666f726d65723a536f757263654368616)"
@@ -1262,161 +830,83 @@
         "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m7:7368617265642f6465666f726d65723a536f7572636543686-2)"
       },
       {
-        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d506169725f48616e647765617241726d",
-        "feature": "structure",
-        "handling": "dropped",
-        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d50616-3)"
-      },
-      {
-        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d41726d48616e675f4c",
-        "feature": "structure",
-        "handling": "dropped",
-        "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d41726d4)"
-      },
-      {
-        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d41726d48616e675f52",
-        "feature": "structure",
-        "handling": "dropped",
-        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d41726-2)"
-      },
-      {
         "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d4c656773",
         "feature": "structure",
         "handling": "dropped",
         "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d4c65677)"
       },
       {
-        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d506169725f466f6f747765617253686f65",
-        "feature": "structure",
-        "handling": "dropped",
-        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d50616-4)"
-      },
-      {
         "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d506169725f4c6567776561724c6567",
         "feature": "structure",
         "handling": "dropped",
-        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d50616-5)"
+        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d50616-3)"
       },
       {
-        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d506169725f4c6567776561725468696768",
+        "object": "modifier:m31:7365652d7468726f7567683a4172744d657368457965436c6f73654c",
         "feature": "structure",
         "handling": "dropped",
-        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d50616-6)"
+        "note": "Drawable change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m31:7365652d7468726f7567683a4172744d657368457965436c6f)"
       },
       {
-        "object": "modifier:m32:7365652d7468726f7567683a4172744d657368457965436c6f73654c",
+        "object": "modifier:m31:7365652d7468726f7567683a4172744d657368457965436c6f736552",
         "feature": "structure",
         "handling": "dropped",
-        "note": "Drawable change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m32:7365652d7468726f7567683a4172744d657368457965436c6f)"
+        "note": "Drawable change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m31:7365652d7468726f7567683a4172744d657368457965436c-2)"
       },
       {
-        "object": "modifier:m32:7365652d7468726f7567683a4172744d657368457965436c6f736552",
+        "object": "modifier:m31:7365652d7468726f7567683a4172744d6573684579656c6173684c",
         "feature": "structure",
         "handling": "dropped",
-        "note": "Drawable change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m32:7365652d7468726f7567683a4172744d657368457965436c-2)"
+        "note": "Drawable change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m31:7365652d7468726f7567683a4172744d6573684579656c6173)"
       },
       {
-        "object": "modifier:m32:7365652d7468726f7567683a4172744d6573684579656c6173684c",
+        "object": "modifier:m31:7365652d7468726f7567683a4172744d6573684579656c61736852",
         "feature": "structure",
         "handling": "dropped",
-        "note": "Drawable change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m32:7365652d7468726f7567683a4172744d6573684579656c6173)"
+        "note": "Drawable change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m31:7365652d7468726f7567683a4172744d6573684579656c61-2)"
       },
       {
-        "object": "modifier:m32:7365652d7468726f7567683a4172744d6573684579656c61736852",
+        "object": "modifier:m31:7365652d7468726f7567683a4172744d65736846726f6e7448616972",
         "feature": "structure",
         "handling": "dropped",
-        "note": "Drawable change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m32:7365652d7468726f7567683a4172744d6573684579656c61-2)"
+        "note": "Drawable change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m31:7365652d7468726f7567683a4172744d65736846726f6e7448)"
       },
       {
-        "object": "modifier:m32:7365652d7468726f7567683a4172744d65736846726f6e7448616972",
+        "object": "modifier:m31:7365652d7468726f7567683a4172744d65736846726f6e74486169724c",
         "feature": "structure",
         "handling": "dropped",
-        "note": "Drawable change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m32:7365652d7468726f7567683a4172744d65736846726f6e7448)"
+        "note": "Drawable change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m31:7365652d7468726f7567683a4172744d65736846726f6e74-2)"
       },
       {
-        "object": "modifier:m33:7365652d7468726f7567683a4172744d65736845796562726f774c",
+        "object": "modifier:m31:7365652d7468726f7567683a4172744d65736846726f6e744861697252",
         "feature": "structure",
         "handling": "dropped",
-        "note": "Drawable change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m33:7365652d7468726f7567683a4172744d65736845796562726f)"
+        "note": "Drawable change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m31:7365652d7468726f7567683a4172744d65736846726f6e74-3)"
       },
       {
-        "object": "modifier:m33:7365652d7468726f7567683a4172744d65736845796562726f7752",
+        "object": "modifier:m32:7365652d7468726f7567683a4172744d65736845796562726f774c",
         "feature": "structure",
         "handling": "dropped",
-        "note": "Drawable change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m33:7365652d7468726f7567683a4172744d6573684579656272-2)"
+        "note": "Drawable change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m32:7365652d7468726f7567683a4172744d65736845796562726f)"
+      },
+      {
+        "object": "modifier:m32:7365652d7468726f7567683a4172744d65736845796562726f7752",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Drawable change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m32:7365652d7468726f7567683a4172744d6573684579656272-2)"
       }
     ]
   },
   "cmo3_export": {
-    "state": "92890f2c-b0e5-4528-a900-9e0dd463aeaa:3:2",
-    "revision": "revision-f9915d18fbc1b488659e09976848bf77dc70d6b74923542f01a22ba2f10efe28",
+    "state": "264dbcad-e74b-421b-8d2b-7967877a2425:3:2",
+    "revision": "revision-18f66283cba9ce7592e6965204abb24f6b22c12cfed1759b638fc0f5042470d3",
     "target": "cmo3",
     "compiler": "3.13.2",
-    "directory": "/Users/trombe/kurisudesktoppet/Project_CHRISTINA/05_Live2D_Models/Skin_02_Maid",
+    "directory": "D:\\christina\\05_Live2D_Models\\Skin_02_Maid",
     "files": [
       "layout.cmo3"
     ],
     "losses": [
-      {
-        "object": "ArtMeshEyebrowL",
-        "feature": "parameter_grid",
-        "handling": "approximated",
-        "note": "4-axis keyform grid exceeds the target's 3 axes"
-      },
-      {
-        "object": "ArtMeshEyebrowR",
-        "feature": "parameter_grid",
-        "handling": "approximated",
-        "note": "4-axis keyform grid exceeds the target's 3 axes"
-      },
-      {
-        "object": "ArtMeshEyelashL",
-        "feature": "parameter_grid",
-        "handling": "approximated",
-        "note": "4-axis keyform grid exceeds the target's 3 axes"
-      },
-      {
-        "object": "ArtMeshEyelashR",
-        "feature": "parameter_grid",
-        "handling": "approximated",
-        "note": "4-axis keyform grid exceeds the target's 3 axes"
-      },
-      {
-        "object": "ArtMeshEyewhiteL",
-        "feature": "parameter_grid",
-        "handling": "approximated",
-        "note": "4-axis keyform grid exceeds the target's 3 axes"
-      },
-      {
-        "object": "ArtMeshEyewhiteR",
-        "feature": "parameter_grid",
-        "handling": "approximated",
-        "note": "4-axis keyform grid exceeds the target's 3 axes"
-      },
-      {
-        "object": "modifier:m32:7365652d7468726f7567683a4172744d6573684579656c6173684c",
-        "feature": "parameter_grid",
-        "handling": "approximated",
-        "note": "4-axis keyform grid exceeds the target's 3 axes"
-      },
-      {
-        "object": "modifier:m32:7365652d7468726f7567683a4172744d6573684579656c61736852",
-        "feature": "parameter_grid",
-        "handling": "approximated",
-        "note": "4-axis keyform grid exceeds the target's 3 axes"
-      },
-      {
-        "object": "modifier:m33:7365652d7468726f7567683a4172744d65736845796562726f774c",
-        "feature": "parameter_grid",
-        "handling": "approximated",
-        "note": "4-axis keyform grid exceeds the target's 3 axes"
-      },
-      {
-        "object": "modifier:m33:7365652d7468726f7567683a4172744d65736845796562726f7752",
-        "feature": "parameter_grid",
-        "handling": "approximated",
-        "note": "4-axis keyform grid exceeds the target's 3 axes"
-      },
       {
         "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d486169724261636b466f6c6c6f77",
         "feature": "parameter_grid",
@@ -1424,7 +914,19 @@
         "note": "4-axis keyform grid exceeds the target's 3 axes"
       },
       {
-        "object": "front hair bangs（透过刘海）",
+        "object": "ArtMeshFaceDetail3",
+        "feature": "blend_mode",
+        "handling": "approximated",
+        "note": "Before Cubism 5.3: multiply becomes multiply"
+      },
+      {
+        "object": "ArtMeshFaceDetail4",
+        "feature": "blend_mode",
+        "handling": "approximated",
+        "note": "Before Cubism 5.3: multiply becomes multiply"
+      },
+      {
+        "object": "front hair bangs（透过刘海）,front hair side-l（透过刘海）,front hair side-r（透过刘海）",
         "feature": "structure",
         "handling": "approximated",
         "note": "Fractional draw orders renumbered to whole numbers; the stacking is unchanged"
@@ -1436,205 +938,169 @@
         "note": "Document change not representable: AtlasPageNotRecomposed"
       },
       {
-        "object": "art-0/layer_0fb5c13a7185",
+        "object": "art-0/layer_014c160a1209",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'eye close-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'irides-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_12912b7a481a",
+        "object": "art-0/layer_036fcd2f464a",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'eyewhite-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'facedetail gloom'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_2d2247fe74f1",
+        "object": "art-0/layer_197d31d8014a",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'eyewhite-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'front hair shadow'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_2f33591733fe",
+        "object": "art-0/layer_231e7398eafa",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'tooth-t'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'front hair bangs'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_2fd3dd6bb238",
+        "object": "art-0/layer_3395ea9ebd67",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'facedetail sweat'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'eye close-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_309adf019730",
+        "object": "art-0/layer_3f6891048ac5",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'front hair side-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'tongue'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_33994776ed4f",
+        "object": "art-0/layer_3f97ad36e817",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'ear-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'eyelash-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_364be7a050c3",
+        "object": "art-0/layer_437b513d1018",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'mouth close'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'tooth-t'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_3e2ba902fc2d",
+        "object": "art-0/layer_4d61f623ad13",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'facedetail blush'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'facedetail sweat'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_434b66091d73",
+        "object": "art-0/layer_5b69e0264cb9",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'irides-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'front hair side-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_54cb21fd28ba",
+        "object": "art-0/layer_6c0af9561023",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'eyebrow-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'ear-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_5a6121135376",
+        "object": "art-0/layer_6e2853d2edcc",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'tooth-b'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'eye close-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_66fc6f5f0da9",
+        "object": "art-0/layer_7372edb951a4",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'eyelash-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'facedetail blush'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_694cc654b471",
+        "object": "art-0/layer_899822c430c3",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'front hair bangs'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'front hair side-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_7194622eccbd",
+        "object": "art-0/layer_8e240c08e22c",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'mouth open'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'irides-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_74de6a0d0bb3",
+        "object": "art-0/layer_8e38469ab5d8",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'tongue'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'ear-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_92e978124e26",
+        "object": "art-0/layer_ae3bf30b45d9",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'eyebrow-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'eyebrow-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_a609933da89b",
+        "object": "art-0/layer_b278e44df61b",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'eye close-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'eyewhite-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_b9467c7407da",
+        "object": "art-0/layer_b7eee3ea3e99",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'front hair side-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'mouth close'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_c39c7c516e32",
+        "object": "art-0/layer_c300e1f57bce",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'face'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'mouth open'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_cf5794b3bf14",
+        "object": "art-0/layer_cfc56074571e",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'eyelash-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'nose'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_d5bc6cdb0708",
+        "object": "art-0/layer_daf61d5f2d79",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'nose'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'face'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_d63924cc23fc",
+        "object": "art-0/layer_e21975379a58",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'front hair shadow'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'eyewhite-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_db465c248e35",
+        "object": "art-0/layer_e6d15700184f",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'neck'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'tooth-b'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_ee28b800a1f2",
+        "object": "art-0/layer_ebf10abeeac6",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'ear-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'eyelash-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_f7ae3010193b",
+        "object": "art-0/layer_ec829280b681",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'facedetail tears'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'facedetail tears'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "art-0/layer_fc917444e0d5",
+        "object": "art-0/layer_f6b4570726b6",
         "feature": "texture_size",
         "handling": "approximated",
-        "note": "Atlas holds 1.83x the canvas resolution of 'irides-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+        "note": "Atlas holds 2.09x the canvas resolution of 'eyebrow-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
       },
       {
-        "object": "ArtMeshHandwearL",
-        "feature": "structure",
-        "handling": "dropped",
-        "note": "Vertex group arm_upper_l (bone) is not stored in cmo3"
-      },
-      {
-        "object": "ArtMeshHandwearL",
-        "feature": "structure",
-        "handling": "dropped",
-        "note": "Vertex group arm_fore_l (bone) is not stored in cmo3"
-      },
-      {
-        "object": "ArtMeshHandwearL",
-        "feature": "structure",
-        "handling": "dropped",
-        "note": "Vertex group hand_l (bone) is not stored in cmo3"
-      },
-      {
-        "object": "ArtMeshHandwearR",
-        "feature": "structure",
-        "handling": "dropped",
-        "note": "Vertex group arm_upper_r (bone) is not stored in cmo3"
-      },
-      {
-        "object": "ArtMeshHandwearR",
-        "feature": "structure",
-        "handling": "dropped",
-        "note": "Vertex group arm_fore_r (bone) is not stored in cmo3"
-      },
-      {
-        "object": "ArtMeshHandwearR",
-        "feature": "structure",
-        "handling": "dropped",
-        "note": "Vertex group hand_r (bone) is not stored in cmo3"
-      },
-      {
-        "object": "smile,sad,angry,surprised,shy,sleepy,gloom",
+        "object": "smile,sad,angry,surprised,shy,gloom",
         "feature": "structure",
         "handling": "dropped",
         "note": "Expressions are not stored in cmo3 or can3; the moc3 export writes them as exp3"
@@ -1642,11 +1108,11 @@
     ]
   },
   "p2lrt_export": {
-    "state": "92890f2c-b0e5-4528-a900-9e0dd463aeaa:3:2",
-    "revision": "revision-f9915d18fbc1b488659e09976848bf77dc70d6b74923542f01a22ba2f10efe28",
+    "state": "264dbcad-e74b-421b-8d2b-7967877a2425:3:2",
+    "revision": "revision-18f66283cba9ce7592e6965204abb24f6b22c12cfed1759b638fc0f5042470d3",
     "target": "p2lrt",
     "compiler": "3.13.2",
-    "directory": "/Users/trombe/kurisudesktoppet/Project_CHRISTINA/06_Runtime_Models/Skin_02_Maid",
+    "directory": "D:\\christina\\06_Runtime_Models\\Skin_02_Maid",
     "files": [
       "layout.p2lrt"
     ],

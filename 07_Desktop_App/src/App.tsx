@@ -30,6 +30,50 @@ const MOTION_LABELS: Record<string, string> = {
 
 type PanelTab = 'skins' | 'expressions' | 'motions' | 'agent' | 'settings';
 
+interface AiBrainUiConfig {
+  enabled: boolean;
+  providerMode: 'openai_compat' | 'local_gguf';
+  apiBaseUrl: string;
+  apiKey: string;
+  modelName: string;
+  localModelPath: string;
+  localMmprojPath: string;
+  llamaServerPath: string;
+  allowScreenVision: boolean;
+  allowSystemTelemetry: boolean;
+  autoObserveIntervalSec: number;
+  ttsMode: 'offline_2009' | 'local_kurisu_weights' | 'colab_gradio';
+  localTtsWeightDir: string;
+  localTtsEndpoint: string;
+  localTtsGptSovitsUrl: string;
+}
+
+const DEFAULT_AI_UI_CFG: AiBrainUiConfig = {
+  enabled: false,
+  providerMode: 'openai_compat',
+  apiBaseUrl: 'http://127.0.0.1:11434/v1',
+  apiKey: '',
+  modelName: 'qwen2.5-vl:7b',
+  localModelPath: '',
+  localMmprojPath: '',
+  llamaServerPath: '',
+  allowScreenVision: false,
+  allowSystemTelemetry: false,
+  autoObserveIntervalSec: 45,
+  ttsMode: 'offline_2009',
+  localTtsWeightDir: '',
+  localTtsEndpoint: 'http://127.0.0.1:38275',
+  localTtsGptSovitsUrl: '',
+};
+
+const API_PRESETS = [
+  { label: 'Ollama 本地', url: 'http://127.0.0.1:11434/v1', model: 'qwen2.5-vl:7b' },
+  { label: 'LM Studio', url: 'http://127.0.0.1:1234/v1', model: 'local-model' },
+  { label: 'OpenAI', url: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
+  { label: 'DeepSeek', url: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
+  { label: 'Gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.5-flash' },
+] as const;
+
 export function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<Live2DEngine | null>(null);
@@ -55,6 +99,7 @@ export function App() {
   const [scale, setScale] = useState(1.0);
   const [viewMode, setViewMode] = useState<'full' | 'bust'>('full');
   const [showStatusChip, setShowStatusChip] = useState(false);
+  const [showQuickPills, setShowQuickPills] = useState(true);
   const [armPoseMode, setArmPoseMode] = useState<'auto' | 'relaxed' | 'crossed'>('auto');
   const armPoseModeRef = useRef<'auto' | 'relaxed' | 'crossed'>('auto');
   armPoseModeRef.current = armPoseMode;
@@ -67,9 +112,23 @@ export function App() {
   const [autoVoiceOnExpr, setAutoVoiceOnExpr] = useState(true);
   const [colabEndpoint, setColabEndpoint] = useState('https://aadcae2b3627ebd152.gradio.live');
 
-  // Expression blending state
+  // Optional Amadeus AI Brain & 3-Tier TTS state
+  const [aiCfg, setAiCfg] = useState<AiBrainUiConfig>({ ...DEFAULT_AI_UI_CFG });
+  const aiCfgRef = useRef<AiBrainUiConfig>(aiCfg);
+  aiCfgRef.current = aiCfg;
+  const [aiChatInput, setAiChatInput] = useState('');
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiStatusMsg, setAiStatusMsg] = useState('');
+  const [aiRuntime, setAiRuntime] = useState<{ llamaRunning: boolean; localTtsRunning: boolean }>({
+    llamaRunning: false,
+    localTtsRunning: false,
+  });
+  const [telemetryPreview, setTelemetryPreview] = useState<string>('');
+
+  // Expression blending & voice library filter state
   const [secondaryExpr, setSecondaryExpr] = useState<ExpressionName | ''>('');
   const [blendWeight, setBlendWeight] = useState(0.45);
+  const [voiceFilter, setVoiceFilter] = useState<string>('all');
 
   // Live Colab TTS input box (defaults to authentic Japanese Makise Kurisu)
   const [ttsInput, setTtsInput] = useState('仮説を立てたなら、まずは検証しなさい。話はそれからよ。');
@@ -105,6 +164,116 @@ export function App() {
     }, durationMs);
   }, []);
 
+  const patchAiCfg = useCallback((patch: Partial<AiBrainUiConfig>) => {
+    setAiCfg((prev) => {
+      const next = { ...prev, ...patch };
+      aiCfgRef.current = next;
+      window.christina?.saveSettings({ aiBrain: next });
+      return next;
+    });
+  }, []);
+
+  const refreshAiRuntime = useCallback(async () => {
+    const rt = await window.christina?.getAiRuntimeStatus?.().catch(() => null);
+    if (rt) setAiRuntime(rt);
+  }, []);
+
+  const handleAiInteract = useCallback(
+    async (userMessage?: string, silentObserve = false) => {
+      if (aiBusy || !window.christina?.runAiChat) return;
+      const cfg = aiCfgRef.current;
+      const trimmed = (userMessage ?? '').trim();
+      if (!trimmed && !cfg.allowScreenVision && !cfg.allowSystemTelemetry) {
+        setAiStatusMsg('请先输入对话内容，或至少勾选一项屏幕/电脑状态授权。');
+        return;
+      }
+      setAiBusy(true);
+      if (!silentObserve) setAiStatusMsg('牧濑红莉栖正在分析回复...');
+      try {
+        const res = await window.christina.runAiChat({
+          userMessage: trimmed || undefined,
+          requestScreen: cfg.allowScreenVision,
+          requestTelemetry: cfg.allowSystemTelemetry,
+          cfgOverride: cfg as unknown as Record<string, unknown>,
+        });
+        if (!res?.ok) {
+          const errText = res?.error || 'AI 请求失败';
+          setAiStatusMsg(`连接失败：${errText}`);
+          if (!silentObserve) {
+            showTimedBubble(
+              'システム応答エラー。……API URL かローカルモデルの起動状態を確認しなさい。',
+              'AMADEUS',
+              5200,
+              `连接失败：${errText}`,
+            );
+          }
+          return;
+        }
+        const expr = (res.expression in EXPRESSION_MAP ? res.expression : 'Neutral') as ExpressionName;
+        exprCtrlRef.current.setExpression({ primary: expr });
+        if (typeof res.motion === 'string' && ALL_MOTIONS.includes(res.motion)) {
+          motionCtrlRef.current.setMotion(res.motion);
+        }
+        if (res.audioBase64) {
+          await voiceRef.current?.playBase64Audio(
+            res.audioBase64,
+            res.mimeType || 'audio/wav',
+            res.replyJp || res.replyCn || '',
+          );
+          if (res.replyCn) setSubtitleCn(res.replyCn);
+          setSpeakerTag(res.ttsUsed === 'local_kurisu_weights' ? 'KURISU AI' : 'AMADEUS');
+        } else {
+          const played = await voiceRef.current?.playBySituation(
+            res.fallbackVoiceTag || 'curious',
+            expr,
+            res.replyJp || '',
+            res.replyCn || '',
+          );
+          if (!played) {
+            showTimedBubble(res.replyJp || res.replyCn || '……', 'AMADEUS', 6000, res.replyCn || '');
+          }
+        }
+        const modeTag =
+          res.ttsUsed === 'local_kurisu_weights'
+            ? '本地红莉栖AI语音'
+            : res.ttsUsed === 'colab_gradio'
+              ? 'Colab实时语音'
+              : '2009原版离线情景匹配';
+        setAiStatusMsg(
+          `已回复 [${expr}] · 语音: ${modeTag}${res.usedScreenVision ? ' · 含屏幕视觉' : ''}`,
+        );
+        if (trimmed) setAiChatInput('');
+      } catch (e: any) {
+        setAiStatusMsg(`调用异常：${e?.message || String(e)}`);
+      } finally {
+        setAiBusy(false);
+      }
+    },
+    [aiBusy, showTimedBubble],
+  );
+
+  // Automatic periodic observer loop (ONLY runs when user explicitly enables auto-observe + grants screen/telemetry permission)
+  useEffect(() => {
+    if (!aiCfg.enabled || (!aiCfg.allowScreenVision && !aiCfg.allowSystemTelemetry)) return;
+    const ms = Math.max(15, Math.min(600, Number(aiCfg.autoObserveIntervalSec) || 45)) * 1000;
+    const id = window.setInterval(() => {
+      handleAiInteract(undefined, true);
+    }, ms);
+    return () => window.clearInterval(id);
+  }, [
+    aiCfg.enabled,
+    aiCfg.allowScreenVision,
+    aiCfg.allowSystemTelemetry,
+    aiCfg.autoObserveIntervalSec,
+    handleAiInteract,
+  ]);
+
+  useEffect(() => {
+    if (panelOpen && activeTab === 'agent') {
+      refreshAiRuntime();
+    }
+  }, [panelOpen, activeTab, refreshAiRuntime]);
+
   const switchSkin = useCallback(async (skinId: string, speakReaction = true) => {
     const skin = SKIN_MAP[skinId];
     if (!skin || !engineRef.current) return;
@@ -115,8 +284,13 @@ export function App() {
       const eff = fsmRef.current.dispatch({ type: 'SKIN_CHANGE_DONE', skinId: skin.id });
       if (eff.expression) exprCtrlRef.current.setExpression(eff.expression);
       window.christina?.saveSettings({ skinId: skin.id });
-      if (speakReaction && autoVoiceRef.current && eff.voiceId) {
-        voiceRef.current?.playVoiceId(eff.voiceId);
+      if (speakReaction && autoVoiceRef.current) {
+        if (skin.id.includes('LabCoat')) {
+          exprCtrlRef.current.setExpression({ primary: 'Smile' });
+          voiceRef.current?.playVoiceId('sg09_052'); // Official 2009: やっぱり落ち着くなー、白衣
+        } else if (eff.voiceId) {
+          voiceRef.current?.playVoiceId(eff.voiceId);
+        }
       }
     } catch (e: any) {
       setBootError(String(e?.message || e));
@@ -131,8 +305,7 @@ export function App() {
       fsmRef.current.dispatch({ type: 'USER_SET_EXPRESSION', blend });
       exprCtrlRef.current.setExpression(blend);
       if (playVoice) {
-        const def = EXPRESSION_MAP[primary];
-        if (def) voiceRef.current?.playVoiceId(def.voiceId);
+        voiceRef.current?.playForExpression(primary);
       }
     },
     [],
@@ -267,6 +440,12 @@ export function App() {
           engine.setViewMode(saved.viewMode);
         }
         if (typeof saved.showStatusChip === 'boolean') setShowStatusChip(saved.showStatusChip);
+        if (typeof saved.showQuickPills === 'boolean') setShowQuickPills(saved.showQuickPills);
+        if (saved.aiBrain && typeof saved.aiBrain === 'object') {
+          const mergedAi = { ...DEFAULT_AI_UI_CFG, ...(saved.aiBrain as Partial<AiBrainUiConfig>) };
+          setAiCfg(mergedAi);
+          aiCfgRef.current = mergedAi;
+        }
         if (typeof saved.alwaysOnTop === 'boolean') setAlwaysOnTop(saved.alwaysOnTop);
         if (typeof saved.clickThroughLocked === 'boolean') setClickThroughLocked(saved.clickThroughLocked);
         if (typeof saved.muted === 'boolean') { setMuted(saved.muted); voice.setMuted(saved.muted); }
@@ -303,6 +482,7 @@ export function App() {
     const unsubToggle = window.christina?.onToggleControls(() => setPanelOpen((o) => !o));
     const unsubLock = window.christina?.onClickThroughChanged((locked) => setClickThroughLocked(locked));
     const unsubStatusChip = window.christina?.onStatusChipChanged((visible) => setShowStatusChip(visible));
+    const unsubQuickPills = window.christina?.onQuickPillsChanged?.((visible) => setShowQuickPills(visible));
     const unsubAgent = window.christina?.onAgentCommand(({ cmd, payload }) => {
       if (cmd === 'expression' && typeof payload.expression === 'string') {
         triggerExpression(
@@ -370,6 +550,7 @@ export function App() {
         armPoseModeRef.current = m;
         setArmPoseMode(m);
       },
+      setShowQuickPills: (visible: boolean) => setShowQuickPills(visible),
       clearView: () => engine.clearViewOverride(),
     };
 
@@ -401,6 +582,7 @@ export function App() {
       unsubToggle?.();
       unsubLock?.();
       unsubStatusChip?.();
+      unsubQuickPills?.();
       unsubAgent?.();
       voice.stop();
       engine.dispose();
@@ -474,9 +656,24 @@ export function App() {
     const eff = fsmRef.current.dispatch({
       type: hit === 'head' ? 'USER_CLICK_HEAD' : 'USER_CLICK_BODY',
     });
-    if (eff.expression) exprCtrlRef.current.setExpression(eff.expression);
     if (eff.motion) motionCtrlRef.current.setMotion(eff.motion);
-    if (eff.voiceId && autoVoiceOnExpr) voiceRef.current?.playVoiceId(eff.voiceId);
+    if (autoVoiceOnExpr) {
+      if (eff.voiceId === 'evt_poke_spam') {
+        if (eff.expression) exprCtrlRef.current.setExpression(eff.expression);
+        voiceRef.current?.playVoiceId('evt_poke_spam');
+      } else {
+        const cats = hit === 'head' ? ['nickname', 'tsundere', 'shy'] : ['daily', 'tsundere', 'science', 'iconic'];
+        voiceRef.current?.playRandomOfficial(cats).then((played) => {
+          if (played && played.expression in EXPRESSION_MAP) {
+            exprCtrlRef.current.setExpression({ primary: played.expression as ExpressionName });
+          } else if (eff.expression) {
+            exprCtrlRef.current.setExpression(eff.expression);
+          }
+        });
+      }
+    } else if (eff.expression) {
+      exprCtrlRef.current.setExpression(eff.expression);
+    }
   };
 
   const handleContextMenu = (e: React.MouseEvent) => {
@@ -558,56 +755,64 @@ export function App() {
         </div>
       )}
 
-      <div className={`quick-pills ${panelOpen ? 'visible' : ''}`}>
-        <button
-          className="pill-btn"
-          title="打开换装、表情与语音面板 (右键)"
-          onClick={() => {
-            setPanelOpen((o) => !o);
-            window.christina?.setIgnoreMouseEvents(false);
-          }}
-        >
-          ⚙
-        </button>
-        <button
-          className="pill-btn"
-          title="播放当前表情语音"
-          onClick={() => voiceRef.current?.playForExpression(petState.expression.primary)}
-        >
-          ♪
-        </button>
-        <button
-          className="pill-btn"
-          title="Amadeus 问候"
-          onClick={() => voiceRef.current?.playVoiceId('evt_amadeus')}
-        >
-          A
-        </button>
-        <button
-          className="pill-btn"
-          title={viewMode === 'full' ? '切换半身特写（游戏立绘视角）' : '切换全身视图'}
-          onClick={() => {
-            const next = viewMode === 'full' ? 'bust' : 'full';
-            setViewMode(next);
-            engineRef.current?.setViewMode(next);
-            window.christina?.saveSettings({ viewMode: next });
-          }}
-        >
-          {viewMode === 'full' ? '半' : '全'}
-        </button>
-        <button
-          className="pill-btn"
-          title={muted ? '取消静音' : '静音'}
-          onClick={() => {
-            const next = !muted;
-            setMuted(next);
-            voiceRef.current?.setMuted(next);
-            window.christina?.saveSettings({ muted: next });
-          }}
-        >
-          {muted ? '✕' : '🔊'}
-        </button>
-      </div>
+      {showQuickPills && (
+        <div className={`quick-pills ${panelOpen ? 'visible' : ''}`}>
+          <button
+            className="pill-btn"
+            title="打开换装、表情与语音面板 (右键)"
+            onClick={() => {
+              setPanelOpen((o) => !o);
+              window.christina?.setIgnoreMouseEvents(false);
+            }}
+          >
+            ⚙
+          </button>
+          <button
+            className="pill-btn"
+            title="随机播放 2009 原版今井麻美语音"
+            onClick={() => {
+              voiceRef.current?.playRandomOfficial().then((played) => {
+                if (played && played.expression in EXPRESSION_MAP) {
+                  exprCtrlRef.current.setExpression({ primary: played.expression as ExpressionName });
+                }
+              });
+            }}
+          >
+            ♪
+          </button>
+          <button
+            className="pill-btn"
+            title="Amadeus 问候"
+            onClick={() => voiceRef.current?.playVoiceId('evt_amadeus')}
+          >
+            A
+          </button>
+          <button
+            className="pill-btn"
+            title={viewMode === 'full' ? '切换半身特写（游戏立绘视角）' : '切换全身视图'}
+            onClick={() => {
+              const next = viewMode === 'full' ? 'bust' : 'full';
+              setViewMode(next);
+              engineRef.current?.setViewMode(next);
+              window.christina?.saveSettings({ viewMode: next });
+            }}
+          >
+            {viewMode === 'full' ? '半' : '全'}
+          </button>
+          <button
+            className="pill-btn"
+            title={muted ? '取消静音' : '静音'}
+            onClick={() => {
+              const next = !muted;
+              setMuted(next);
+              voiceRef.current?.setMuted(next);
+              window.christina?.saveSettings({ muted: next });
+            }}
+          >
+            {muted ? '✕' : '🔊'}
+          </button>
+        </div>
+      )}
 
       {/* Main Control Panel */}
       {panelOpen && (
@@ -628,7 +833,7 @@ export function App() {
                 ['skins', `换装(${SKIN_CATALOG.length})`],
                 ['expressions', '表情&语音'],
                 ['motions', '动作&道具'],
-                ['agent', 'Agent&TTS'],
+                ['agent', 'AI大脑&TTS'],
                 ['settings', '设置'],
               ] as [PanelTab, string][]
             ).map(([id, label]) => (
@@ -724,15 +929,15 @@ export function App() {
                   />
                 </div>
 
-                <div className="section-label">特殊场景日语语音（Qwen3-TTS 离线内置）</div>
+                <div className="section-label">快捷情景语音（2009原版 + AI专属）</div>
                 <div className="expr-grid">
                   {[
-                    ['evt_startup', '启动问候', 'Smile'],
-                    ['evt_amadeus', 'Amadeus 电子音', 'Neutral'],
-                    ['evt_phone_call', '通话音质', 'Curious'],
-                    ['evt_dr_pepper', 'ドクペ 庆祝', 'Happy'],
-                    ['evt_poke_head', '摸头傲娇', 'Tsundere'],
                     ['expr_jp_classic', 'ぬるぽ→ガッ！', 'Embarrassed'],
+                    ['sg09_001', '谁是克里斯蒂娜', 'Angry'],
+                    ['sg09_005', '谁是傲娇啊！', 'Tsundere'],
+                    ['sg09_052', '白大褂最安心', 'Smile'],
+                    ['sg09_051', '欢迎回来', 'Smile'],
+                    ['evt_amadeus', 'Amadeus 电子音', 'Neutral'],
                   ].map(([vid, lbl, ex]) => (
                     <button
                       key={vid}
@@ -745,6 +950,62 @@ export function App() {
                       {lbl}
                     </button>
                   ))}
+                </div>
+
+                <div className="section-label">
+                  语音库 ({voices.filter((v) => v.source === '2009_original').length} 条 2009 原版 + {voices.filter((v) => v.source !== '2009_original').length} 条 AI 专属)
+                </div>
+                <div className="voice-filter-row">
+                  {(
+                    [
+                      ['all', `全部(${voices.length})`],
+                      ['2009', '2009原版'],
+                      ['nickname', '称呼反击'],
+                      ['tsundere', '傲娇吐槽'],
+                      ['shy', '害羞心动'],
+                      ['daily', '日常关心'],
+                      ['science', '科学名台词'],
+                      ['ai', 'AI专属'],
+                    ] as const
+                  ).map(([fk, fl]) => (
+                    <button
+                      key={fk}
+                      className={`chip-btn ${voiceFilter === fk ? 'active' : ''}`}
+                      onClick={() => setVoiceFilter(fk)}
+                    >
+                      {fl}
+                    </button>
+                  ))}
+                </div>
+                <div className="voice-list">
+                  {voices
+                    .filter((v) => {
+                      if (voiceFilter === 'all') return true;
+                      if (voiceFilter === '2009') return v.source === '2009_original';
+                      if (voiceFilter === 'ai') return v.source !== '2009_original';
+                      if (voiceFilter === 'science') return v.category === 'science' || v.category === 'iconic' || v.category === 'expression';
+                      return v.category === voiceFilter;
+                    })
+                    .map((v) => (
+                      <button
+                        key={v.id}
+                        className="voice-row"
+                        onClick={() => {
+                          if (v.expression in EXPRESSION_MAP) {
+                            triggerExpression(v.expression as ExpressionName, undefined, 0, false);
+                          }
+                          voiceRef.current?.playVoiceId(v.id);
+                        }}
+                      >
+                        <div className="voice-row-top">
+                          <span className={`voice-src-tag ${v.source === '2009_original' ? 'orig' : 'ai'}`}>
+                            {v.sourceTag || (v.source === '2009_original' ? '2009原版' : 'AI专属')}
+                          </span>
+                          <span className="voice-row-jp">{v.subtitle}</span>
+                        </div>
+                        {v.subtitleCn && <div className="voice-row-cn">{v.subtitleCn}</div>}
+                      </button>
+                    ))}
                 </div>
               </>
             )}
@@ -781,7 +1042,346 @@ export function App() {
 
             {activeTab === 'agent' && (
               <>
-                <div className="section-label">外部 Agent 本地 API (127.0.0.1)</div>
+                <div className="section-label">Amadeus AI 大脑对话与屏幕/状态感知（可选扩展）</div>
+                <div className="ai-card">
+                  <textarea
+                    className="input-box"
+                    rows={2}
+                    placeholder="对牧濑红莉栖说点什么，或勾选下方授权后点击「看一眼屏幕/状态」..."
+                    value={aiChatInput}
+                    onChange={(e) => setAiChatInput(e.target.value)}
+                  />
+                  <div className="ai-btn-row">
+                    <button
+                      className="primary-btn"
+                      style={{ marginTop: 0 }}
+                      disabled={aiBusy}
+                      onClick={() => handleAiInteract(aiChatInput, false)}
+                    >
+                      {aiBusy ? '红莉栖思考中...' : '发送给红莉栖'}
+                    </button>
+                    <button
+                      className="chip-btn"
+                      disabled={aiBusy || (!aiCfg.allowScreenVision && !aiCfg.allowSystemTelemetry)}
+                      title="需先勾选下方屏幕画面或电脑状态授权"
+                      onClick={() => handleAiInteract(undefined, false)}
+                    >
+                      看一眼屏幕/状态
+                    </button>
+                  </div>
+                  {aiStatusMsg && <div className="ai-path-hint">{aiStatusMsg}</div>}
+                </div>
+
+                <div className="section-label">1. 大语言模型 / 本地视觉模型 (LLM / VLM)</div>
+                <div className="ai-card">
+                  <div className="ai-btn-row" style={{ marginTop: 0, marginBottom: 6 }}>
+                    <button
+                      className={`chip-btn ${aiCfg.providerMode === 'openai_compat' ? 'active' : ''}`}
+                      onClick={() => patchAiCfg({ providerMode: 'openai_compat' })}
+                    >
+                      API / Ollama / LM Studio
+                    </button>
+                    <button
+                      className={`chip-btn ${aiCfg.providerMode === 'local_gguf' ? 'active' : ''}`}
+                      onClick={() => patchAiCfg({ providerMode: 'local_gguf' })}
+                    >
+                      本地 GGUF 模型导入
+                    </button>
+                  </div>
+
+                  {aiCfg.providerMode === 'openai_compat' ? (
+                    <>
+                      <div className="voice-filter-row">
+                        {API_PRESETS.map((p) => (
+                          <button
+                            key={p.label}
+                            className="chip-btn"
+                            onClick={() => patchAiCfg({ apiBaseUrl: p.url, modelName: p.model })}
+                          >
+                            {p.label}
+                          </button>
+                        ))}
+                      </div>
+                      <input
+                        className="input-box"
+                        style={{ marginBottom: 5 }}
+                        placeholder="OpenAI 兼容 Base URL (如 http://127.0.0.1:11434/v1)"
+                        value={aiCfg.apiBaseUrl}
+                        onChange={(e) => patchAiCfg({ apiBaseUrl: e.target.value })}
+                      />
+                      <div className="ai-btn-row" style={{ marginTop: 0 }}>
+                        <input
+                          className="input-box"
+                          placeholder="模型名 (如 qwen2.5-vl:7b / gpt-4o-mini)"
+                          value={aiCfg.modelName}
+                          onChange={(e) => patchAiCfg({ modelName: e.target.value })}
+                        />
+                        <input
+                          className="input-box"
+                          type="password"
+                          placeholder="API Key (本地可空)"
+                          value={aiCfg.apiKey}
+                          onChange={(e) => patchAiCfg({ apiKey: e.target.value })}
+                        />
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="ai-btn-row" style={{ marginTop: 0 }}>
+                        <button
+                          className="chip-btn"
+                          onClick={async () => {
+                            const fp = await window.christina?.pickFile({
+                              title: '选择本地 GGUF 模型文件',
+                              filters: [{ name: 'GGUF Models', extensions: ['gguf'] }],
+                            });
+                            if (fp) patchAiCfg({ localModelPath: fp });
+                          }}
+                        >
+                          导入模型 (.gguf)
+                        </button>
+                        <button
+                          className="chip-btn"
+                          onClick={async () => {
+                            const fp = await window.christina?.pickFile({
+                              title: '选择视觉投影文件 (.mmproj.gguf，可选)',
+                              filters: [{ name: 'MMProj GGUF', extensions: ['gguf'] }],
+                            });
+                            if (fp) patchAiCfg({ localMmprojPath: fp });
+                          }}
+                        >
+                          导入视觉 (.mmproj)
+                        </button>
+                      </div>
+                      <div className="ai-path-hint">
+                        主模型: {aiCfg.localModelPath || '未选择'}
+                        <br />
+                        视觉投影: {aiCfg.localMmprojPath || '未选择（可选，导入后支持看屏幕）'}
+                      </div>
+                      <input
+                        className="input-box"
+                        style={{ marginTop: 5 }}
+                        placeholder="llama-server 可执行路径（留空将自动从 PATH/Homebrew 查找）"
+                        value={aiCfg.llamaServerPath}
+                        onChange={(e) => patchAiCfg({ llamaServerPath: e.target.value })}
+                      />
+                      <div className="ai-btn-row">
+                        <button
+                          className="chip-btn active"
+                          onClick={async () => {
+                            setAiStatusMsg('正在启动本地 llama-server ...');
+                            const r = await window.christina?.startLocalLlama(aiCfg as unknown as Record<string, unknown>);
+                            await refreshAiRuntime();
+                            setAiStatusMsg(r?.ok ? `本地模型已就绪: ${r.endpoint}` : `启动失败: ${r?.error}`);
+                          }}
+                        >
+                          <span className={`ai-status-dot ${aiRuntime.llamaRunning ? 'on' : ''}`} />
+                          {aiRuntime.llamaRunning ? '本地模型运行中' : '启动本地模型'}
+                        </button>
+                        <button
+                          className="chip-btn"
+                          onClick={async () => {
+                            await window.christina?.stopLocalLlama();
+                            await refreshAiRuntime();
+                            setAiStatusMsg('已停止本地 llama-server');
+                          }}
+                        >
+                          停止
+                        </button>
+                      </div>
+                      <div className="ai-spec-note">
+                        配置要求（可选）：本地运行 7B Q4 文本/视觉模型建议 ≥8GB NVIDIA VRAM 或 ≥16GB Apple Silicon 统一内存（M1/M2/M3/M4 Max 支持 Metal 全 GPU 加速），需安装 llama.cpp (<code>llama-server</code>)。
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                <div className="section-label">2. 隐私与感知授权（默认全部关闭）</div>
+                <label className="row-control">
+                  <span>授权观看我的屏幕画面 (仅本地发送给所选模型)</span>
+                  <input
+                    type="checkbox"
+                    checked={aiCfg.allowScreenVision}
+                    onChange={(e) => patchAiCfg({ allowScreenVision: e.target.checked })}
+                  />
+                </label>
+                <label className="row-control">
+                  <span>授权读取电脑状态 (前台应用/CPU/内存/空闲)</span>
+                  <input
+                    type="checkbox"
+                    checked={aiCfg.allowSystemTelemetry}
+                    onChange={(e) => patchAiCfg({ allowSystemTelemetry: e.target.checked })}
+                  />
+                </label>
+                <label className="row-control">
+                  <span>开启定时自动观察反馈 (每 {aiCfg.autoObserveIntervalSec}s)</span>
+                  <input
+                    type="checkbox"
+                    checked={aiCfg.enabled}
+                    onChange={(e) => patchAiCfg({ enabled: e.target.checked })}
+                  />
+                </label>
+                {aiCfg.enabled && (
+                  <div className="row-control">
+                    <span>观察频率 ({aiCfg.autoObserveIntervalSec} 秒)</span>
+                    <input
+                      type="range"
+                      min={15}
+                      max={300}
+                      step={15}
+                      value={aiCfg.autoObserveIntervalSec}
+                      onChange={(e) => patchAiCfg({ autoObserveIntervalSec: Number(e.target.value) })}
+                    />
+                  </div>
+                )}
+                <div className="ai-btn-row" style={{ marginTop: 2, marginBottom: 6 }}>
+                  <button
+                    className="chip-btn"
+                    onClick={async () => {
+                      const r = await window.christina?.getAiTelemetryPreview();
+                      if (r?.ok && r.telemetry) {
+                        const t = r.telemetry;
+                        setTelemetryPreview(
+                          `前台: ${t.activeApp || '未知'} | 内存: ${t.memoryUsedPct}%/${t.totalMemoryGb}GB | 空闲: ${t.idleSeconds}s | ${t.platform}/${t.arch}`,
+                        );
+                      } else if (r?.error) {
+                        setTelemetryPreview(r.error);
+                      }
+                    }}
+                  >
+                    预览当前读取到的电脑状态
+                  </button>
+                </div>
+                {telemetryPreview && <div className="telemetry-box" style={{ marginBottom: 6 }}>{telemetryPreview}</div>}
+
+                <div className="section-label">3. 语音合成方案（3 档可选 · 离线兜底）</div>
+                <div className="ai-card">
+                  <div className="expr-grid">
+                    {(
+                      [
+                        ['offline_2009', '离线2009原版'],
+                        ['local_kurisu_weights', '本地AI权重'],
+                        ['colab_gradio', 'Colab云端'],
+                      ] as const
+                    ).map(([tm, tl]) => (
+                      <button
+                        key={tm}
+                        className={`chip-btn ${aiCfg.ttsMode === tm ? 'active' : ''}`}
+                        onClick={() => patchAiCfg({ ttsMode: tm })}
+                      >
+                        {tl}
+                      </button>
+                    ))}
+                  </div>
+
+                  {aiCfg.ttsMode === 'offline_2009' && (
+                    <div className="ai-spec-note">
+                      零配置・零显存占用：AI 生成红莉栖台词后，实时从内置 120 条 2009 原版今井麻美语音库中按情景（写代码/报错/熬夜/夸奖/吐槽/科学等）智能匹配真实原声 + 中日双语字幕。
+                    </div>
+                  )}
+
+                  {aiCfg.ttsMode === 'local_kurisu_weights' && (
+                    <>
+                      <div className="ai-btn-row">
+                        <button
+                          className="chip-btn"
+                          onClick={async () => {
+                            const dir = await window.christina?.pickDirectory({
+                              title: '选择本地牧濑红莉栖语音权重目录 (Qwen3-TTS / GPT-SoVITS)',
+                            });
+                            if (dir) patchAiCfg({ localTtsWeightDir: dir });
+                          }}
+                        >
+                          导入语音权重目录
+                        </button>
+                        <button
+                          className="chip-btn active"
+                          onClick={async () => {
+                            setAiStatusMsg('正在启动本地红莉栖语音服务 (127.0.0.1:38275)...');
+                            const r = await window.christina?.startLocalTts(aiCfg as unknown as Record<string, unknown>);
+                            await refreshAiRuntime();
+                            setAiStatusMsg(r?.ok ? '本地红莉栖 AI 语音服务已就绪' : `启动失败: ${r?.error}`);
+                          }}
+                        >
+                          <span className={`ai-status-dot ${aiRuntime.localTtsRunning ? 'on' : ''}`} />
+                          {aiRuntime.localTtsRunning ? '语音服务运行中' : '启动语音服务'}
+                        </button>
+                        <button
+                          className="chip-btn"
+                          onClick={async () => {
+                            await window.christina?.stopLocalTts();
+                            await refreshAiRuntime();
+                            setAiStatusMsg('已停止本地语音服务');
+                          }}
+                        >
+                          停止
+                        </button>
+                      </div>
+                      <div className="ai-path-hint">
+                        权重目录: {aiCfg.localTtsWeightDir || '未选择 (留空将自动回退离线 2009 语音)'}
+                      </div>
+                      <input
+                        className="input-box"
+                        style={{ marginTop: 5 }}
+                        placeholder="可选：外部 GPT-SoVITS / 兼容语音服务 URL (如 http://127.0.0.1:9880)"
+                        value={aiCfg.localTtsGptSovitsUrl}
+                        onChange={(e) => patchAiCfg({ localTtsGptSovitsUrl: e.target.value })}
+                      />
+                      <div className="ai-spec-note">
+                        配置要求（可选）：实时合成任意台词需下载 <code>starrydark/Makise_Kurisu_Qwen3_TTS</code> 或自备 GPT-SoVITS 权重，推荐 Python 3.10+ + PyTorch、NVIDIA RTX ≥8GB VRAM (CUDA) 或 Mac M1/M2/M3/M4 Max ≥16GB (MPS)。未启动时自动回退 2009 离线原版语音。
+                      </div>
+                    </>
+                  )}
+
+                  {aiCfg.ttsMode === 'colab_gradio' && (
+                    <>
+                      <input
+                        className="input-box"
+                        style={{ marginTop: 6 }}
+                        placeholder="Colab Gradio URL"
+                        value={colabEndpoint}
+                        onChange={(e) => {
+                          setColabEndpoint(e.target.value);
+                          window.christina?.saveSettings({ colabGradioUrl: e.target.value });
+                        }}
+                      />
+                      <textarea
+                        className="input-box"
+                        style={{ marginTop: 6 }}
+                        rows={2}
+                        value={ttsInput}
+                        onChange={(e) => setTtsInput(e.target.value)}
+                      />
+                      <div className="row-control" style={{ marginTop: 6 }}>
+                        <select
+                          className="input-box"
+                          style={{ width: '48%' }}
+                          value={ttsSpeaker}
+                          onChange={(e) => setTtsSpeaker(e.target.value as any)}
+                        >
+                          <option value="kurisu">kurisu (原声)</option>
+                          <option value="amadeus">amadeus (电子音)</option>
+                          <option value="phone">phone (通话音质)</option>
+                        </select>
+                        <select
+                          className="input-box"
+                          style={{ width: '48%' }}
+                          value={ttsLang}
+                          onChange={(e) => setTtsLang(e.target.value as any)}
+                        >
+                          <option value="Japanese">Japanese (原作日语)</option>
+                          <option value="Chinese">Chinese</option>
+                          <option value="English">English</option>
+                        </select>
+                      </div>
+                      <button className="primary-btn" disabled={ttsBusy} onClick={handleLiveColabSynthesize}>
+                        {ttsBusy ? 'Colab GPU 合成中...' : '实时合成并口型同步播放'}
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                <div className="section-label">外部 Agent 本地控制 API (127.0.0.1)</div>
                 <div className="telemetry-box">
                   HTTP: http://{apiInfo.host}:{apiInfo.port}/api/status
                   <br />
@@ -789,7 +1389,7 @@ export function App() {
                   <br />
                   Token: {apiInfo.token ? `${apiInfo.token.slice(0, 8)}...` : 'dev-mode'}
                   <br />
-                  内置离线语音库: {voices.length} 条 (starrydark/Makise_Kurisu_Qwen3_TTS)
+                  离线语音库: {voices.filter((v) => v.source === '2009_original').length} 条 2009 原版 + {voices.filter((v) => v.source !== '2009_original').length} 条 AI 专属
                 </div>
 
                 <div className="section-label">模拟外部 Agent 状态联动</div>
@@ -818,39 +1418,6 @@ export function App() {
                     </button>
                   ))}
                 </div>
-
-                <div className="section-label">Colab 实时语音合成（任意自定义台词）</div>
-                <textarea
-                  className="input-box"
-                  rows={2}
-                  value={ttsInput}
-                  onChange={(e) => setTtsInput(e.target.value)}
-                />
-                <div className="row-control" style={{ marginTop: 6 }}>
-                  <select
-                    className="input-box"
-                    style={{ width: '48%' }}
-                    value={ttsSpeaker}
-                    onChange={(e) => setTtsSpeaker(e.target.value as any)}
-                  >
-                    <option value="kurisu">kurisu (原声)</option>
-                    <option value="amadeus">amadeus (电子音)</option>
-                    <option value="phone">phone (通话音质)</option>
-                  </select>
-                  <select
-                    className="input-box"
-                    style={{ width: '48%' }}
-                    value={ttsLang}
-                    onChange={(e) => setTtsLang(e.target.value as any)}
-                  >
-                    <option value="Japanese">Japanese (原作日语)</option>
-                    <option value="Chinese">Chinese</option>
-                    <option value="English">English</option>
-                  </select>
-                </div>
-                <button className="primary-btn" disabled={ttsBusy} onClick={handleLiveColabSynthesize}>
-                  {ttsBusy ? 'Colab GPU 合成中...' : '实时合成并口型同步播放'}
-                </button>
               </>
             )}
 
@@ -959,6 +1526,17 @@ export function App() {
                     onChange={(e) => {
                       setShowStatusChip(e.target.checked);
                       window.christina?.saveSettings({ showStatusChip: e.target.checked });
+                    }}
+                  />
+                </label>
+                <label className="row-control">
+                  <span>显示右侧快捷按钮 (5个悬浮按钮)</span>
+                  <input
+                    type="checkbox"
+                    checked={showQuickPills}
+                    onChange={(e) => {
+                      setShowQuickPills(e.target.checked);
+                      window.christina?.saveSettings({ showQuickPills: e.target.checked });
                     }}
                   />
                 </label>

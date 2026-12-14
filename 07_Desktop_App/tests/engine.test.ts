@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
 import { EXPRESSIONS, ExpressionController, type ExpressionName } from '../src/engine/expressionSystem';
 import { MotionController } from '../src/engine/motionSystem';
 import { PetStateMachine } from '../src/engine/stateMachine';
@@ -110,5 +112,24 @@ describe('Project CHRISTINA Core Engine', () => {
     expect(SKIN_CATALOG.some((s) => s.id === 'Skin_08_Reboot_Default')).toBe(true);
     expect(SKIN_CATALOG.some((s) => s.id === 'Skin_09_Reboot_LabCoat')).toBe(true);
     expect(PROP_CATALOG.length).toBe(7);
+  });
+
+  it('ships 120 official 2009 Kurisu voices + 10 unique AI event voices with valid MP3 assets', () => {
+    const voicesDir = path.resolve(__dirname, '../public/voices');
+    const manifest = JSON.parse(fs.readFileSync(path.join(voicesDir, 'voices_manifest.json'), 'utf-8'));
+    const official = manifest.voices.filter((v: any) => v.source === '2009_original');
+    const ai = manifest.voices.filter((v: any) => v.source === 'ai_tts');
+    expect(official.length).toBe(120);
+    expect(ai.length).toBe(10);
+    expect(manifest.voices.length).toBe(130);
+    for (const v of manifest.voices) {
+      expect(fs.existsSync(path.join(voicesDir, v.file))).toBe(true);
+      expect(Array.isArray(v.rms_30fps) && v.rms_30fps.length > 0).toBe(true);
+    }
+    const coreSituations = ['coding', 'error', 'late_night', 'tired', 'praise', 'scold', 'gaming', 'idle', 'curious', 'greeting', 'shy', 'science'];
+    for (const tag of coreSituations) {
+      const matched = manifest.voices.filter((v: any) => Array.isArray(v.situations) && v.situations.includes(tag));
+      expect(matched.length).toBeGreaterThanOrEqual(2);
+    }
   });
 });

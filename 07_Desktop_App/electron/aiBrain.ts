@@ -1,0 +1,449 @@
+/**
+ * Project CHRISTINA — Optional Amadeus AI Brain (Cloud LLM / Local VLM GGUF + Authorized Screen/System Observer + 3-Tier Voice Output)
+ * Privacy-first: Screen Vision and System Telemetry are strictly OFF until explicitly authorized by the user.
+ * Works identically on Windows x64 and macOS Apple Silicon (M1/M2/M3/M4 Max).
+ */
+import os from 'node:os';
+import path from 'node:path';
+import fs from 'node:fs';
+import { execFile, spawn, type ChildProcess } from 'node:child_process';
+import { desktopCapturer, powerMonitor } from 'electron';
+
+export interface AiBrainConfig {
+  enabled: boolean;
+  providerMode: 'openai_compat' | 'local_gguf';
+  apiBaseUrl: string;
+  apiKey: string;
+  modelName: string;
+  localModelPath: string;
+  localMmprojPath: string;
+  llamaServerPath: string;
+  allowScreenVision: boolean;
+  allowSystemTelemetry: boolean;
+  autoObserveIntervalSec: number;
+  ttsMode: 'offline_2009' | 'local_kurisu_weights' | 'colab_gradio';
+  localTtsWeightDir: string;
+  localTtsEndpoint: string;
+  localTtsGptSovitsUrl: string;
+}
+
+export const DEFAULT_AI_BRAIN_CONFIG: AiBrainConfig = {
+  enabled: false,
+  providerMode: 'openai_compat',
+  apiBaseUrl: 'http://127.0.0.1:11434/v1',
+  apiKey: '',
+  modelName: 'qwen2.5-vl:7b',
+  localModelPath: '',
+  localMmprojPath: '',
+  llamaServerPath: '',
+  allowScreenVision: false,
+  allowSystemTelemetry: false,
+  autoObserveIntervalSec: 45,
+  ttsMode: 'offline_2009',
+  localTtsWeightDir: '',
+  localTtsEndpoint: 'http://127.0.0.1:38275',
+  localTtsGptSovitsUrl: '',
+};
+
+export interface SystemTelemetrySnapshot {
+  platform: string;
+  arch: string;
+  localHour: number;
+  idleSeconds: number;
+  cpuCount: number;
+  cpuModel: string;
+  memoryUsedPct: number;
+  totalMemoryGb: number;
+  activeApp: string;
+}
+
+export interface AiCompanionReply {
+  ok: boolean;
+  expression: string;
+  motion: string;
+  replyJp: string;
+  replyCn: string;
+  fallbackVoiceTag: string;
+  ttsUsed: 'offline_2009' | 'local_kurisu_weights' | 'colab_gradio';
+  audioBase64?: string;
+  mimeType?: string;
+  telemetry?: SystemTelemetrySnapshot;
+  usedScreenVision?: boolean;
+  error?: string;
+}
+
+const VALID_EXPRESSIONS = [
+  'Neutral', 'Thinking', 'Curious', 'Confused', 'Surprised', 'Annoyed', 'Angry',
+  'Tsundere', 'Embarrassed', 'Smirk', 'Smile', 'Happy', 'Laugh', 'Sad', 'Crying',
+  'Tired', 'Sleepy', 'Disdain', 'Focused', 'Determined',
+];
+
+const VALID_MOTIONS = [
+  'idle', 'observe', 'think', 'greeting', 'arms_crossed', 'nod', 'shake_head', 'look_user',
+];
+
+const KURISU_SYSTEM_PROMPT = `You are Makise Kurisu (牧瀬紅莉栖) from STEINS;GATE, living as the user's desktop companion (Amadeus Project CHRISTINA).
+Personality: brilliant young neuroscientist, sharp-tongued yet caring tsundere, secretly an @channel veteran, hates being called "Christina" or "Assistant" (助手).
+Respond concisely (1-2 natural spoken sentences) to the user's message, authorized screen snapshot, or computer activity.
+ALWAYS return ONLY valid JSON with these exact keys (no markdown fences):
+{
+  "expression": one of [${VALID_EXPRESSIONS.join(', ')}],
+  "motion": one of [${VALID_MOTIONS.join(', ')}],
+  "replyJp": "Short natural spoken Japanese line as Makise Kurisu",
+  "replyCn": "Concise Chinese translation of replyJp",
+  "fallbackVoiceTag": one of ["coding","error","late_night","tired","praise","scold","gaming","idle","curious","greeting","shy","science"]
+}`;
+
+function execReadOnly(cmd: string, args: string[], timeoutMs = 2200): Promise<string> {
+  return new Promise((resolve) => {
+    execFile(cmd, args, { timeout: timeoutMs, windowsHide: true }, (err, stdout) => {
+      if (err) return resolve('');
+      resolve(String(stdout || '').trim());
+    });
+  });
+}
+
+async function detectActiveAppName(): Promise<string> {
+  try {
+    if (process.platform === 'darwin') {
+      return await execReadOnly('osascript', [
+        '-e',
+        'tell application "System Events" to get name of first application process whose frontmost is true',
+      ]);
+    }
+    if (process.platform === 'win32') {
+      const psScript =
+        "Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; using System.Text; public class FgWin { [DllImport(\"user32.dll\")] public static extern IntPtr GetForegroundWindow(); [DllImport(\"user32.dll\")] public static extern int GetWindowText(IntPtr h, StringBuilder s, int c); }'; $h=[FgWin]::GetForegroundWindow(); $sb=New-Object System.Text.StringBuilder 256; [void][FgWin]::GetWindowText($h,$sb,256); $sb.ToString()";
+      return await execReadOnly('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', psScript], 2500);
+    }
+  } catch {}
+  return '';
+}
+
+export class AiBrainManager {
+  private llamaProc: ChildProcess | null = null;
+  private ttsProc: ChildProcess | null = null;
+  private llamaPort = 8081;
+
+  async collectTelemetry(): Promise<SystemTelemetrySnapshot> {
+    const totalMem = os.totalmem();
+    const freeMem = os.freemem();
+    const cpus = os.cpus();
+    let idleSeconds = 0;
+    try {
+      idleSeconds = powerMonitor.getSystemIdleTime();
+    } catch {}
+    const activeApp = await detectActiveAppName();
+    return {
+      platform: process.platform,
+      arch: process.arch,
+      localHour: new Date().getHours(),
+      idleSeconds,
+      cpuCount: cpus.length,
+      cpuModel: cpus[0]?.model || 'unknown',
+      memoryUsedPct: Math.round(((totalMem - freeMem) / Math.max(1, totalMem)) * 100),
+      totalMemoryGb: Math.round((totalMem / 1024 ** 3) * 10) / 10,
+      activeApp: activeApp.slice(0, 120),
+    };
+  }
+
+  async captureScreenJpegDataUrl(): Promise<string | null> {
+    try {
+      const sources = await desktopCapturer.getSources({
+        types: ['screen'],
+        thumbnailSize: { width: 960, height: 540 },
+      });
+      const primary = sources[0];
+      if (!primary || primary.thumbnail.isEmpty()) return null;
+      const jpg = primary.thumbnail.toJPEG(72);
+      return `data:image/jpeg;base64,${jpg.toString('base64')}`;
+    } catch {
+      return null;
+    }
+  }
+
+  private findLlamaServerBin(explicitPath: string): string | null {
+    if (explicitPath && fs.existsSync(explicitPath)) return explicitPath;
+    const candidates =
+      process.platform === 'darwin'
+        ? ['/opt/homebrew/bin/llama-server', '/usr/local/bin/llama-server', 'llama-server']
+        : ['llama-server.exe', 'llama-server'];
+    for (const c of candidates) {
+      if (path.isAbsolute(c) && fs.existsSync(c)) return c;
+    }
+    return candidates[candidates.length - 1];
+  }
+
+  async startLocalLlamaServer(cfg: AiBrainConfig): Promise<{ ok: boolean; endpoint?: string; error?: string }> {
+    if (!cfg.localModelPath || !fs.existsSync(cfg.localModelPath)) {
+      return { ok: false, error: '请先导入本地 .gguf 模型文件' };
+    }
+    this.stopLocalLlamaServer();
+    const bin = this.findLlamaServerBin(cfg.llamaServerPath);
+    if (!bin) return { ok: false, error: '未找到 llama-server 可执行文件，请先安装 llama.cpp 或指定路径' };
+
+    const args = [
+      '-m', cfg.localModelPath,
+      '--host', '127.0.0.1',
+      '--port', String(this.llamaPort),
+      '-ngl', '99',
+      '-c', '4096',
+    ];
+    if (cfg.localMmprojPath && fs.existsSync(cfg.localMmprojPath)) {
+      args.push('--mmproj', cfg.localMmprojPath);
+    }
+
+    try {
+      this.llamaProc = spawn(bin, args, { windowsHide: true, stdio: 'pipe' });
+      this.llamaProc.on('exit', () => {
+        this.llamaProc = null;
+      });
+      const endpoint = `http://127.0.0.1:${this.llamaPort}/v1`;
+      // Wait up to 8s for health check
+      for (let i = 0; i < 16; i++) {
+        await new Promise((r) => setTimeout(r, 500));
+        try {
+          const res = await fetch(`http://127.0.0.1:${this.llamaPort}/health`);
+          if (res.ok) return { ok: true, endpoint };
+        } catch {}
+        if (!this.llamaProc) break;
+      }
+      return { ok: true, endpoint, error: '本地 llama-server 正在加载权重（大模型需 10-30 秒），稍后即可对话' };
+    } catch (e: any) {
+      return { ok: false, error: `启动 llama-server 失败: ${e?.message || e}` };
+    }
+  }
+
+  stopLocalLlamaServer(): void {
+    if (this.llamaProc) {
+      try {
+        this.llamaProc.kill();
+      } catch {}
+      this.llamaProc = null;
+    }
+  }
+
+  async startLocalTtsServer(cfg: AiBrainConfig, repoRootDir: string): Promise<{ ok: boolean; status?: any; error?: string }> {
+    const scriptCandidates = [
+      path.join(process.resourcesPath || '', 'local_tts_server.py'),
+      path.join(repoRootDir, '08_Automation', 'local_tts_server.py'),
+      path.resolve(__dirname, '../../08_Automation/local_tts_server.py'),
+    ];
+    const script = scriptCandidates.find((p) => fs.existsSync(p));
+    if (!script) {
+      return { ok: false, error: '未找到 08_Automation/local_tts_server.py 脚本' };
+    }
+    this.stopLocalTtsServer();
+
+    const py = process.platform === 'win32' ? 'python' : 'python3';
+    const args = [script, '--port', '38275'];
+    if (cfg.localTtsWeightDir) args.push('--weights', cfg.localTtsWeightDir);
+    if (cfg.localTtsGptSovitsUrl) args.push('--gptsovits-url', cfg.localTtsGptSovitsUrl);
+
+    try {
+      this.ttsProc = spawn(py, args, { windowsHide: true, stdio: 'pipe' });
+      this.ttsProc.on('exit', () => {
+        this.ttsProc = null;
+      });
+      for (let i = 0; i < 16; i++) {
+        await new Promise((r) => setTimeout(r, 500));
+        try {
+          const res = await fetch(`${cfg.localTtsEndpoint.replace(/\/$/, '')}/health`);
+          if (res.ok) {
+            const st = await res.json();
+            return { ok: !!st.ok, status: st, error: st.error || undefined };
+          }
+        } catch {}
+        if (!this.ttsProc) break;
+      }
+      return { ok: false, error: '本地语音权重服务启动超时，请检查 Python / PyTorch 环境' };
+    } catch (e: any) {
+      return { ok: false, error: `启动本地语音服务失败: ${e?.message || e}` };
+    }
+  }
+
+  stopLocalTtsServer(): void {
+    if (this.ttsProc) {
+      try {
+        this.ttsProc.kill();
+      } catch {}
+      this.ttsProc = null;
+    }
+  }
+
+  getRuntimeStatus(): { llamaRunning: boolean; localTtsRunning: boolean } {
+    return {
+      llamaRunning: !!this.llamaProc,
+      localTtsRunning: !!this.ttsProc,
+    };
+  }
+
+  private async tryLocalTts(endpoint: string, text: string): Promise<{ ok: boolean; audioBase64?: string; mimeType?: string }> {
+    try {
+      const res = await fetch(`${endpoint.replace(/\/$/, '')}/synthesize`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, speaker: 'kurisu', language: 'Japanese' }),
+        signal: AbortSignal.timeout(30000),
+      });
+      if (!res.ok) return { ok: false };
+      const j = (await res.json()) as any;
+      if (j?.ok && j.audioBase64) return { ok: true, audioBase64: j.audioBase64, mimeType: j.mimeType || 'audio/wav' };
+    } catch {}
+    return { ok: false };
+  }
+
+  async runCompanionTurn(
+    cfg: AiBrainConfig,
+    opts: {
+      userMessage?: string;
+      requestScreen?: boolean;
+      requestTelemetry?: boolean;
+      colabTtsFn?: (text: string) => Promise<{ ok: boolean; audioBase64?: string; mimeType?: string }>;
+    },
+  ): Promise<AiCompanionReply> {
+    const wantScreen = !!opts.requestScreen && cfg.allowScreenVision;
+    const wantTelemetry = !!opts.requestTelemetry && cfg.allowSystemTelemetry;
+
+    const telemetry = wantTelemetry ? await this.collectTelemetry() : undefined;
+    const screenDataUrl = wantScreen ? await this.captureScreenJpegDataUrl() : null;
+
+    const baseUrl = (
+      cfg.providerMode === 'local_gguf' ? `http://127.0.0.1:${this.llamaPort}/v1` : cfg.apiBaseUrl
+    ).replace(/\/$/, '');
+    const model = cfg.providerMode === 'local_gguf' ? (cfg.modelName || 'local-gguf') : cfg.modelName;
+
+    const contextLines: string[] = [];
+    if (telemetry) {
+      contextLines.push(
+        `[Authorized PC Status] OS=${telemetry.platform}/${telemetry.arch}, LocalHour=${telemetry.localHour}:00, ActiveWindow="${telemetry.activeApp || 'unknown'}", RAM=${telemetry.memoryUsedPct}% of ${telemetry.totalMemoryGb}GB, Idle=${telemetry.idleSeconds}s`,
+      );
+    }
+    if (opts.userMessage) {
+      contextLines.push(`[User says] ${opts.userMessage}`);
+    } else if (screenDataUrl || telemetry) {
+      contextLines.push(
+        '[Task] Observe what the user is currently doing on their computer and react briefly in character as Makise Kurisu (give helpful, teasing, or caring feedback).',
+      );
+    } else {
+      contextLines.push('[Task] Greet the user briefly as Makise Kurisu.');
+    }
+
+    const userContent: any = screenDataUrl
+      ? [
+          { type: 'text', text: contextLines.join('\n') },
+          { type: 'image_url', image_url: { url: screenDataUrl } },
+        ]
+      : contextLines.join('\n');
+
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (cfg.apiKey && cfg.providerMode !== 'local_gguf') {
+      headers.Authorization = `Bearer ${cfg.apiKey}`;
+    }
+
+    let rawContent = '';
+    try {
+      const resp = await fetch(`${baseUrl}/chat/completions`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          model,
+          temperature: 0.7,
+          max_tokens: 260,
+          messages: [
+            { role: 'system', content: KURISU_SYSTEM_PROMPT },
+            { role: 'user', content: userContent },
+          ],
+        }),
+        signal: AbortSignal.timeout(45000),
+      });
+      if (!resp.ok) {
+        const errTxt = await resp.text().catch(() => '');
+        return {
+          ok: false,
+          expression: 'Confused',
+          motion: 'think',
+          replyJp: 'あれ……モデルAPIへの接続がうまくいかなかったみたい。設定を確認して。',
+          replyCn: `模型 API 请求失败 (${resp.status})，请检查接口地址、模型名或本地服务是否已启动。`,
+          fallbackVoiceTag: 'error',
+          ttsUsed: 'offline_2009',
+          telemetry,
+          usedScreenVision: !!screenDataUrl,
+          error: `HTTP ${resp.status}: ${errTxt.slice(0, 200)}`,
+        };
+      }
+      const data = (await resp.json()) as any;
+      rawContent = String(data?.choices?.[0]?.message?.content || '').trim();
+    } catch (e: any) {
+      return {
+        ok: false,
+        expression: 'Confused',
+        motion: 'think',
+        replyJp: '接続できないわね……ローカルモデルかAPIサーバーが起動してるか確認しなさい。',
+        replyCn: `无法连接模型接口 (${e?.message || e})，已自动降级为离线 2009 原版语音反馈。`,
+        fallbackVoiceTag: 'error',
+        ttsUsed: 'offline_2009',
+        telemetry,
+        usedScreenVision: !!screenDataUrl,
+        error: String(e?.message || e),
+      };
+    }
+
+    // Parse structured JSON (gracefully handles fenced JSON or plain text fallback)
+    let parsed: Record<string, string> = {};
+    try {
+      const cleaned = rawContent.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace >= 0 && lastBrace > firstBrace) {
+        parsed = JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+      }
+    } catch {}
+
+    const expression = VALID_EXPRESSIONS.includes(parsed.expression) ? parsed.expression : 'Smile';
+    const motion = VALID_MOTIONS.includes(parsed.motion) ? parsed.motion : 'idle';
+    const replyJp = parsed.replyJp || rawContent.slice(0, 160) || '……なるほど、そういうことね。';
+    const replyCn = parsed.replyCn || (parsed.replyJp ? '' : rawContent.slice(0, 160));
+    const fallbackVoiceTag = parsed.fallbackVoiceTag || 'curious';
+
+    // 3-Tier Speech Synthesis with guaranteed offline 2009 original fallback!
+    let ttsUsed: AiCompanionReply['ttsUsed'] = 'offline_2009';
+    let audioBase64: string | undefined;
+    let mimeType: string | undefined;
+
+    if (cfg.ttsMode === 'local_kurisu_weights' && cfg.localTtsEndpoint) {
+      const r = await this.tryLocalTts(cfg.localTtsEndpoint, replyJp);
+      if (r.ok && r.audioBase64) {
+        ttsUsed = 'local_kurisu_weights';
+        audioBase64 = r.audioBase64;
+        mimeType = r.mimeType;
+      }
+    } else if (cfg.ttsMode === 'colab_gradio' && opts.colabTtsFn) {
+      const r = await opts.colabTtsFn(replyJp);
+      if (r.ok && r.audioBase64) {
+        ttsUsed = 'colab_gradio';
+        audioBase64 = r.audioBase64;
+        mimeType = r.mimeType;
+      }
+    }
+
+    return {
+      ok: true,
+      expression,
+      motion,
+      replyJp,
+      replyCn,
+      fallbackVoiceTag,
+      ttsUsed,
+      audioBase64,
+      mimeType,
+      telemetry,
+      usedScreenVision: !!screenDataUrl,
+    };
+  }
+
+  dispose(): void {
+    this.stopLocalLlamaServer();
+    this.stopLocalTtsServer();
+  }
+}

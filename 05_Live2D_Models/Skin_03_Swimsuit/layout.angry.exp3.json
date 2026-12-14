@@ -29,16 +29,6 @@
             "Blend": "Add"
         },
         {
-            "Id": "ParamEyeLForm",
-            "Value": 0.6,
-            "Blend": "Overwrite"
-        },
-        {
-            "Id": "ParamEyeRForm",
-            "Value": 0.6,
-            "Blend": "Overwrite"
-        },
-        {
             "Id": "ParamBrowLAngle",
             "Value": -0.8,
             "Blend": "Overwrite"
@@ -46,16 +36,6 @@
         {
             "Id": "ParamBrowRAngle",
             "Value": -0.8,
-            "Blend": "Overwrite"
-        },
-        {
-            "Id": "ParamEyeLSquint",
-            "Value": 0.1,
-            "Blend": "Overwrite"
-        },
-        {
-            "Id": "ParamEyeRSquint",
-            "Value": 0.1,
             "Blend": "Overwrite"
         }
     ]

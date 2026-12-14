@@ -19,6 +19,17 @@ ROOT = Path(__file__).resolve().parent.parent
 STORE_DIR = ROOT / "08_Automation" / "p2l_mcp_store"
 STAGE_ROOT = ROOT / "08_Automation" / "p2l_mcp_stage"
 REBOOT_SKINS = ["Skin_08_Reboot_Default", "Skin_09_Reboot_LabCoat"]
+CLASSIC_SKINS = [
+    "Skin_00_Default",
+    "Skin_01_LabCoat",
+    "Skin_02_Maid",
+    "Skin_03_Swimsuit",
+    "Skin_04_Winter",
+    "Skin_05_SERN",
+    "Skin_06_Pajamas",
+    "Skin_07_EveningDress",
+]
+ALL_SKINS = CLASSIC_SKINS + REBOOT_SKINS
 
 EXPRESSION_SPECS = {
     "Neutral": {"ParamEyeLOpen": 0.96, "ParamEyeROpen": 0.96, "ParamMouthForm": 0.0, "ParamCheek": 0.0, "ParamGloom": 0.0},
@@ -320,7 +331,12 @@ def build_skin(client, skin_id):
         state = client.inspect("project")["state"]
         client.call_op("rig_edit_structure", {"state": state, "edits": mask_edits}, wait_ms=None)
 
-    skeleton_summary = {"enabled": False, "mode": "emote_25d_dual_pose", "bone_count": 0}
+    has_dual_pose = any(n in mesh_by_name for n in ("topwear poseA-front", "topwear poseB-front"))
+    skeleton_summary = {
+        "enabled": False,
+        "mode": "emote_25d_dual_pose" if has_dual_pose else "emote_25d_unified",
+        "bone_count": 0,
+    }
 
     params = collect_all_parameters(client)
     pose_params = [p for p in params if p.get("id") in ("ParamPoseRelaxed", "ParamPoseCrossed", "ParamBlush", "ParamTears", "ParamSweat", "ParamGloom")]
@@ -409,11 +425,20 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--p2l-bin", help="Path to PSD2Live executable")
     parser.add_argument("--skin", help="Single skin id to rig")
+    parser.add_argument("--classic", action="store_true", help="Rig all 8 upgraded classic skins (Skin_00..Skin_07)")
+    parser.add_argument("--all-10", action="store_true", help="Rig all 10 skins (Skin_00..Skin_09)")
     args = parser.parse_args()
 
     p2l_bin = find_p2l_bin(args.p2l_bin)
     print(f"Using PSD2Live: {p2l_bin}", flush=True)
-    skins = [args.skin] if args.skin else REBOOT_SKINS
+    if args.skin:
+        skins = [args.skin]
+    elif args.all_10:
+        skins = ALL_SKINS
+    elif args.classic:
+        skins = CLASSIC_SKINS
+    else:
+        skins = REBOOT_SKINS
 
     client = P2LMcpClient(p2l_bin)
     client.start()

@@ -52,36 +52,6 @@
 			"Name": "果冻眼"
 		},
 		{
-			"Id": "ParamEyeLSmile",
-			"GroupId": "ParamGroupEyes",
-			"Name": "左眼微笑"
-		},
-		{
-			"Id": "ParamEyeRSmile",
-			"GroupId": "ParamGroupEyes",
-			"Name": "右眼微笑"
-		},
-		{
-			"Id": "ParamEyeLForm",
-			"GroupId": "ParamGroupEyes",
-			"Name": "左眼形"
-		},
-		{
-			"Id": "ParamEyeRForm",
-			"GroupId": "ParamGroupEyes",
-			"Name": "右眼形"
-		},
-		{
-			"Id": "ParamEyeLSquint",
-			"GroupId": "ParamGroupEyes",
-			"Name": "左眼眯眼"
-		},
-		{
-			"Id": "ParamEyeRSquint",
-			"GroupId": "ParamGroupEyes",
-			"Name": "右眼眯眼"
-		},
-		{
 			"Id": "ParamBrowLY",
 			"GroupId": "ParamGroupBrows",
 			"Name": "左眉 Y"
@@ -249,35 +219,15 @@
 		{
 			"Id": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6",
 			"GroupId": "ParamGroupPhysics",
-			"Name": "前发6 左 第1段"
+			"Name": "前发6 第1段"
 		},
 		{
 			"Id": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383-2",
 			"GroupId": "ParamGroupPhysics",
-			"Name": "前发6 左 第2段"
+			"Name": "前发6 第2段"
 		},
 		{
 			"Id": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383-3",
-			"GroupId": "ParamGroupPhysics",
-			"Name": "前发6 中 第1段"
-		},
-		{
-			"Id": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383-4",
-			"GroupId": "ParamGroupPhysics",
-			"Name": "前发6 中 第2段"
-		},
-		{
-			"Id": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383-5",
-			"GroupId": "ParamGroupPhysics",
-			"Name": "前发6 右 第1段"
-		},
-		{
-			"Id": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383-6",
-			"GroupId": "ParamGroupPhysics",
-			"Name": "前发6 右 第2段"
-		},
-		{
-			"Id": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383-7",
 			"GroupId": "ParamGroupPhysics",
 			"Name": "前发6 弹跳"
 		},
@@ -332,16 +282,6 @@
 			"Name": "后发1 弹跳"
 		},
 		{
-			"Id": "ParamEyeLBounce",
-			"GroupId": "ParamGroupPhysics",
-			"Name": "左眼余震"
-		},
-		{
-			"Id": "ParamEyeRBounce",
-			"GroupId": "ParamGroupPhysics",
-			"Name": "右眼余震"
-		},
-		{
 			"Id": "ParamBrowLSpring",
 			"GroupId": "ParamGroupPhysics",
 			"Name": "左眉 弹动"
@@ -367,16 +307,6 @@
 			"Name": "胸部 左右"
 		},
 		{
-			"Id": "ParamArmLSwing",
-			"GroupId": "ParamGroupPhysics",
-			"Name": "左臂 摆动"
-		},
-		{
-			"Id": "ParamArmRSwing",
-			"GroupId": "ParamGroupPhysics",
-			"Name": "右臂 摆动"
-		},
-		{
 			"Id": "ParamBlush",
 			"GroupId": "ParamGroupCustom",
 			"Name": "ParamBlush"
@@ -390,56 +320,6 @@
 			"Id": "ParamTears",
 			"GroupId": "ParamGroupCustom",
 			"Name": "ParamTears"
-		},
-		{
-			"Id": "ParamSkelUpperBody",
-			"GroupId": "ParamGroupSkeleton",
-			"Name": "上身"
-		},
-		{
-			"Id": "ParamArmLA",
-			"GroupId": "ParamGroupSkeleton",
-			"Name": "左大臂"
-		},
-		{
-			"Id": "ParamArmLB",
-			"GroupId": "ParamGroupSkeleton",
-			"Name": "左小臂"
-		},
-		{
-			"Id": "ParamHandL",
-			"GroupId": "ParamGroupSkeleton",
-			"Name": "左手"
-		},
-		{
-			"Id": "ParamArmRA",
-			"GroupId": "ParamGroupSkeleton",
-			"Name": "右大臂"
-		},
-		{
-			"Id": "ParamArmRB",
-			"GroupId": "ParamGroupSkeleton",
-			"Name": "右小臂"
-		},
-		{
-			"Id": "ParamHandR",
-			"GroupId": "ParamGroupSkeleton",
-			"Name": "右手"
-		},
-		{
-			"Id": "ParamSkelLowerBody",
-			"GroupId": "ParamGroupSkeleton",
-			"Name": "下身"
-		},
-		{
-			"Id": "ParamFootL",
-			"GroupId": "ParamGroupSkeleton",
-			"Name": "左脚"
-		},
-		{
-			"Id": "ParamFootR",
-			"GroupId": "ParamGroupSkeleton",
-			"Name": "右脚"
 		}
 	],
 	"ParameterGroups": [
@@ -477,11 +357,6 @@
 			"Id": "ParamGroupCustom",
 			"GroupId": "",
 			"Name": "自定义参数"
-		},
-		{
-			"Id": "ParamGroupSkeleton",
-			"GroupId": "",
-			"Name": "骨骼"
 		}
 	],
 	"Parts": [
@@ -504,10 +379,6 @@
 		{
 			"Id": "source-group:68656164",
 			"Name": "head"
-		},
-		{
-			"Id": "source-group:626f64792f61726d73",
-			"Name": "arms"
 		},
 		{
 			"Id": "source-group:686561642f65787072657373696f6e73",
@@ -651,6 +522,10 @@
 		},
 		{
 			"Id": "ArtMeshFaceDetail3",
+			"Name": "facedetail gloom"
+		},
+		{
+			"Id": "ArtMeshFaceDetail4",
 			"Name": "facedetail blush"
 		},
 		{
@@ -666,16 +541,8 @@
 			"Name": "ear-r"
 		},
 		{
-			"Id": "ArtMeshHandwearL",
-			"Name": "handwear arm-l"
-		},
-		{
-			"Id": "ArtMeshHandwearR",
-			"Name": "handwear arm-r"
-		},
-		{
 			"Id": "ArtMeshTopwear",
-			"Name": "topwear torso"
+			"Name": "topwear outfit"
 		},
 		{
 			"Id": "ArtMeshNeck",
@@ -683,15 +550,15 @@
 		},
 		{
 			"Id": "ArtMeshBottomwear",
-			"Name": "bottomwear dress-skirt"
+			"Name": "bottomwear lower"
 		},
 		{
-			"Id": "ArtMeshFootwearL",
-			"Name": "footwear shoe-l"
+			"Id": "ArtMeshLegwearL",
+			"Name": "legwear leg-l"
 		},
 		{
-			"Id": "ArtMeshFootwearR",
-			"Name": "footwear shoe-r"
+			"Id": "ArtMeshLegwearR",
+			"Name": "legwear leg-r"
 		},
 		{
 			"Id": "ArtMeshBackHairL",
@@ -706,31 +573,39 @@
 			"Name": "back hair base"
 		},
 		{
-			"Id": "modifier:m32:7365652d7468726f7567683a4172744d657368457965436c6f",
+			"Id": "modifier:m31:7365652d7468726f7567683a4172744d657368457965436c6f",
 			"Name": "eye close-l（透过刘海）"
 		},
 		{
-			"Id": "modifier:m32:7365652d7468726f7567683a4172744d657368457965436c-2",
+			"Id": "modifier:m31:7365652d7468726f7567683a4172744d657368457965436c-2",
 			"Name": "eye close-r（透过刘海）"
 		},
 		{
-			"Id": "modifier:m32:7365652d7468726f7567683a4172744d6573684579656c6173",
+			"Id": "modifier:m31:7365652d7468726f7567683a4172744d6573684579656c6173",
 			"Name": "eyelash-l（透过刘海）"
 		},
 		{
-			"Id": "modifier:m32:7365652d7468726f7567683a4172744d6573684579656c61-2",
+			"Id": "modifier:m31:7365652d7468726f7567683a4172744d6573684579656c61-2",
 			"Name": "eyelash-r（透过刘海）"
 		},
 		{
-			"Id": "modifier:m32:7365652d7468726f7567683a4172744d65736846726f6e7448",
+			"Id": "modifier:m31:7365652d7468726f7567683a4172744d65736846726f6e7448",
 			"Name": "front hair bangs（透过刘海）"
 		},
 		{
-			"Id": "modifier:m33:7365652d7468726f7567683a4172744d65736845796562726f",
+			"Id": "modifier:m31:7365652d7468726f7567683a4172744d65736846726f6e74-2",
+			"Name": "front hair side-l（透过刘海）"
+		},
+		{
+			"Id": "modifier:m31:7365652d7468726f7567683a4172744d65736846726f6e74-3",
+			"Name": "front hair side-r（透过刘海）"
+		},
+		{
+			"Id": "modifier:m32:7365652d7468726f7567683a4172744d65736845796562726f",
 			"Name": "eyebrow-l（透过刘海）"
 		},
 		{
-			"Id": "modifier:m33:7365652d7468726f7567683a4172744d6573684579656272-2",
+			"Id": "modifier:m32:7365652d7468726f7567683a4172744d6573684579656272-2",
 			"Name": "eyebrow-r（透过刘海）"
 		}
 	]

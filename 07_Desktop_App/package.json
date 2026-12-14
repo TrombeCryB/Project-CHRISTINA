@@ -46,6 +46,12 @@
       "dist-electron/**/*",
       "package.json"
     ],
+    "extraResources": [
+      {
+        "from": "../08_Automation/local_tts_server.py",
+        "to": "local_tts_server.py"
+      }
+    ],
     "mac": {
       "category": "public.app-category.entertainment",
       "target": [

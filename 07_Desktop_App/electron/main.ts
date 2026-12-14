@@ -5,11 +5,12 @@
  * and optional live Colab Qwen3-TTS Gradio bridge.
  */
 
-import { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, screen, nativeImage } from 'electron';
+import { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, screen, nativeImage, dialog } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
 import { execFile } from 'node:child_process';
 import { LocalAgentApiServer } from './apiServer';
+import { AiBrainManager, DEFAULT_AI_BRAIN_CONFIG, type AiBrainConfig } from './aiBrain';
 
 interface PersistedSettings {
   x?: number;
@@ -17,6 +18,7 @@ interface PersistedSettings {
   scale: number;
   viewMode: 'full' | 'bust';
   showStatusChip: boolean;
+  showQuickPills: boolean;
   skinId: string;
   alwaysOnTop: boolean;
   clickThroughLocked: boolean;
@@ -27,12 +29,14 @@ interface PersistedSettings {
   autoVoiceOnExpression: boolean;
   colabGradioUrl: string;
   apiPort: number;
+  aiBrain: AiBrainConfig;
 }
 
 const DEFAULT_SETTINGS: PersistedSettings = {
   scale: 1.0,
   viewMode: 'full',
   showStatusChip: false,
+  showQuickPills: true,
   skinId: 'Skin_08_Reboot_Default',
   alwaysOnTop: true,
   clickThroughLocked: false,
@@ -43,6 +47,7 @@ const DEFAULT_SETTINGS: PersistedSettings = {
   autoVoiceOnExpression: true,
   colabGradioUrl: 'https://aadcae2b3627ebd152.gradio.live',
   apiPort: 38274,
+  aiBrain: { ...DEFAULT_AI_BRAIN_CONFIG },
 };
 
 const BASE_W = 460;
@@ -51,6 +56,7 @@ const BASE_H = 660;
 let win: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let apiServer: LocalAgentApiServer | null = null;
+const aiBrain = new AiBrainManager();
 let cursorTimer: NodeJS.Timeout | null = null;
 let saveMoveTimer: NodeJS.Timeout | null = null;
 let currentWinW = BASE_W;
@@ -72,9 +78,14 @@ function settingsPath(): string {
 function loadSettings(): PersistedSettings {
   try {
     const raw = fs.readFileSync(settingsPath(), 'utf-8');
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    return {
+      ...DEFAULT_SETTINGS,
+      ...parsed,
+      aiBrain: { ...DEFAULT_AI_BRAIN_CONFIG, ...(parsed?.aiBrain || {}) },
+    };
   } catch {
-    return { ...DEFAULT_SETTINGS };
+    return { ...DEFAULT_SETTINGS, aiBrain: { ...DEFAULT_AI_BRAIN_CONFIG } };
   }
 }
 
@@ -286,6 +297,18 @@ function rebuildTrayMenu(): void {
       },
     },
     {
+      label: '显示右侧快捷按钮 (5个)',
+      type: 'checkbox',
+      checked: settings.showQuickPills,
+      click: (item) => {
+        settings.showQuickPills = item.checked;
+        saveSettings();
+        if (win && !win.isDestroyed()) {
+          win.webContents.send('pet:quick-pills-changed', settings.showQuickPills);
+        }
+      },
+    },
+    {
       label: '锁定点击穿透 (Cmd/Ctrl+Shift+L)',
       type: 'checkbox',
       checked: settings.clickThroughLocked,
@@ -441,7 +464,11 @@ function registerIpcAndShortcuts(): void {
 
   ipcMain.handle('pet:get-settings', () => settings);
   ipcMain.handle('pet:save-settings', (_e, patch: Partial<PersistedSettings>) => {
-    settings = { ...settings, ...patch };
+    settings = {
+      ...settings,
+      ...patch,
+      aiBrain: patch.aiBrain ? { ...settings.aiBrain, ...patch.aiBrain } : settings.aiBrain,
+    };
     saveSettings();
     rebuildTrayMenu();
   });
@@ -449,6 +476,69 @@ function registerIpcAndShortcuts(): void {
   ipcMain.handle('pet:colab-tts', async (_e, req: { endpoint: string; text: string; speaker: string; language: string }) => {
     return callColabGradioTts(req.endpoint || settings.colabGradioUrl, req.text, req.speaker || 'kurisu', req.language || 'Japanese');
   });
+
+  // Optional Amadeus AI Brain & Local Model / Local Kurisu TTS Weight Import IPC
+  ipcMain.handle('pet:pick-file', async (_e, opts: { title?: string; filters?: { name: string; extensions: string[] }[] }) => {
+    const dialogOpts: Electron.OpenDialogOptions = {
+      title: opts?.title || '选择本地模型文件',
+      properties: ['openFile'],
+      filters: opts?.filters,
+    };
+    const res = win && !win.isDestroyed() ? await dialog.showOpenDialog(win, dialogOpts) : await dialog.showOpenDialog(dialogOpts);
+    return res.canceled ? '' : (res.filePaths[0] || '');
+  });
+
+  ipcMain.handle('pet:pick-directory', async (_e, opts: { title?: string }) => {
+    const dialogOpts: Electron.OpenDialogOptions = {
+      title: opts?.title || '选择本地权重目录',
+      properties: ['openDirectory'],
+    };
+    const res = win && !win.isDestroyed() ? await dialog.showOpenDialog(win, dialogOpts) : await dialog.showOpenDialog(dialogOpts);
+    return res.canceled ? '' : (res.filePaths[0] || '');
+  });
+
+  ipcMain.handle('pet:ai-runtime-status', () => aiBrain.getRuntimeStatus());
+  ipcMain.handle('pet:ai-start-llama', async (_e, cfgPatch?: Partial<AiBrainConfig>) => {
+    const merged = { ...settings.aiBrain, ...(cfgPatch || {}) };
+    settings.aiBrain = merged;
+    saveSettings();
+    return aiBrain.startLocalLlamaServer(merged);
+  });
+  ipcMain.handle('pet:ai-stop-llama', () => {
+    aiBrain.stopLocalLlamaServer();
+    return { ok: true };
+  });
+  ipcMain.handle('pet:ai-start-local-tts', async (_e, cfgPatch?: Partial<AiBrainConfig>) => {
+    const merged = { ...settings.aiBrain, ...(cfgPatch || {}) };
+    settings.aiBrain = merged;
+    saveSettings();
+    return aiBrain.startLocalTtsServer(merged, path.resolve(__dirname, '../..'));
+  });
+  ipcMain.handle('pet:ai-stop-local-tts', () => {
+    aiBrain.stopLocalTtsServer();
+    return { ok: true };
+  });
+  ipcMain.handle('pet:ai-telemetry-preview', async () => {
+    if (!settings.aiBrain.allowSystemTelemetry) {
+      return { ok: false, error: '未开启电脑状态监控授权' };
+    }
+    return { ok: true, telemetry: await aiBrain.collectTelemetry() };
+  });
+  ipcMain.handle(
+    'pet:ai-chat',
+    async (
+      _e,
+      req: { userMessage?: string; requestScreen?: boolean; requestTelemetry?: boolean; cfgOverride?: Partial<AiBrainConfig> },
+    ) => {
+      const cfg = { ...settings.aiBrain, ...(req?.cfgOverride || {}) };
+      return aiBrain.runCompanionTurn(cfg, {
+        userMessage: req?.userMessage,
+        requestScreen: req?.requestScreen,
+        requestTelemetry: req?.requestTelemetry,
+        colabTtsFn: (txt) => callColabGradioTts(settings.colabGradioUrl, txt, 'kurisu', 'Japanese'),
+      });
+    },
+  );
 
   // Global shortcuts (Section 16)
   globalShortcut.register('CommandOrControl+Shift+H', () => {
@@ -553,6 +643,7 @@ app.whenReady().then(async () => {
 app.on('will-quit', async () => {
   globalShortcut.unregisterAll();
   if (cursorTimer) clearInterval(cursorTimer);
+  aiBrain.dispose();
   await apiServer?.stop();
 });
 
