@@ -14,6 +14,8 @@ declare global {
       getRenderStats: () => Record<string, unknown>;
       openPanel: (open: boolean) => void;
       setView: (zoom: number, x?: number, y?: number) => void;
+      setViewMode: (mode: 'full' | 'bust') => void;
+      setArmPose: (mode: 'auto' | 'relaxed' | 'crossed') => void;
       clearView: () => void;
     };
   }

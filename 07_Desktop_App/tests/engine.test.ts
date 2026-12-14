@@ -105,8 +105,10 @@ describe('Project CHRISTINA Core Engine', () => {
     eff = fsm.dispatch({ type: 'AGENT_EVENT', status: 'failed' });
     expect(eff.voiceId).toBe('evt_agent_error');
 
-    // All 8 skins & 7 props registered
-    expect(SKIN_CATALOG.length).toBe(8);
+    // All 10 skins (2 native Re:Boot + 8 classic) & 7 props registered
+    expect(SKIN_CATALOG.length).toBe(10);
+    expect(SKIN_CATALOG.some((s) => s.id === 'Skin_08_Reboot_Default')).toBe(true);
+    expect(SKIN_CATALOG.some((s) => s.id === 'Skin_09_Reboot_LabCoat')).toBe(true);
     expect(PROP_CATALOG.length).toBe(7);
   });
 });

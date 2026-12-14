@@ -3,7 +3,7 @@
  * Drives:
  *   - Real mesh deformation, 15-bone articulated skeleton (torso, arms, forearms, hands, thighs, calves, feet),
  *     face-clipped native variants (ParamBlush, ParamTears, ParamSweat), and multi-group hair/tie physics
- *   - Shared WASM runtime across all 8 skins with zero-flash preloaded hot-swap + full-body live pose transfer
+ *   - Shared WASM runtime across all 10 skins with zero-flash preloaded hot-swap + full-body live pose transfer
  *   - Immediate GPU cleanup (textures, buffers, FBOs, WASM handles) on skin switch
  *   - Pixel-accurate alpha hit-testing + hitArea test (HitAreaHead / HitAreaBody) for click-through windows
  *   - Adaptive FPS (60 active / 30 idle / 15 low-power / paused when hidden)
@@ -48,6 +48,7 @@ export interface LivePoseState {
   legRB: number;
   footR: number;
   skelKneesIn: number;
+  armPose: number;
 }
 
 export interface Live2DRenderStats {
@@ -77,6 +78,7 @@ export class Live2DEngine {
   private skinSwitchCount = 0;
   private lastSwitchMs = 0;
   private switching = false;
+  private viewMode: 'full' | 'bust' = 'full';
   private viewOverride: { zoom: number; x: number; y: number } | null = null;
 
   private onFrameUpdate?: (dt: number) => {
@@ -85,6 +87,7 @@ export class Live2DEngine {
     motion: MotionOutput;
     lip: LipSyncSample;
     gaze: { x: number; y: number };
+    armPose?: 0 | 1;
   };
 
   private lastPose: LivePoseState = {
@@ -100,6 +103,7 @@ export class Live2DEngine {
     legLA: 0, legLB: 0, footL: 0,
     legRA: 0, legRB: 0, footR: 0,
     skelKneesIn: 0,
+    armPose: 0,
   };
 
   private pixelBuf = new Uint8Array(4);
@@ -133,6 +137,26 @@ export class Live2DEngine {
     return bytes;
   }
 
+  private getBaseView(): { zoom: number; x: number; y: number } {
+    if (this.viewMode === 'bust') {
+      return { zoom: 1.62, x: 0, y: 248 };
+    }
+    return { zoom: 0.86, x: 0, y: 42 };
+  }
+
+  setViewMode(mode: 'full' | 'bust'): void {
+    this.viewMode = mode;
+    if (!this.player || this.viewOverride) return;
+    const base = this.getBaseView();
+    this.player.view.zoom = base.zoom;
+    this.player.view.x = base.x;
+    this.player.view.y = base.y;
+  }
+
+  getViewMode(): 'full' | 'bust' {
+    return this.viewMode;
+  }
+
   async loadSkin(skinId: string, p2lrtUrl: string, scaleZoom = 1.0): Promise<void> {
     if (this.switching) return;
     this.switching = true;
@@ -142,11 +166,12 @@ export class Live2DEngine {
       const bytes = await this.preloadSkinBytes(skinId, p2lrtUrl);
       const nextPlayer = await P2LPlayer.fromBytes(this.canvas, this.wasmExports, bytes);
       nextPlayer.behaviors(0);
-      nextPlayer.view.zoom = this.viewOverride ? this.viewOverride.zoom : scaleZoom * 0.86;
-      nextPlayer.view.x = this.viewOverride ? this.viewOverride.x : 0;
-      nextPlayer.view.y = this.viewOverride ? this.viewOverride.y : 42;
+      const base = this.getBaseView();
+      nextPlayer.view.zoom = this.viewOverride ? this.viewOverride.zoom : scaleZoom * base.zoom;
+      nextPlayer.view.x = this.viewOverride ? this.viewOverride.x : base.x;
+      nextPlayer.view.y = this.viewOverride ? this.viewOverride.y : base.y;
 
-      this.applyPoseToPlayer(nextPlayer, this.lastPose);
+      this.applyPoseToPlayer(nextPlayer, this.lastPose, skinId);
       nextPlayer.update(0.016);
 
       const prevPlayer = this.player;
@@ -170,40 +195,51 @@ export class Live2DEngine {
     }
   }
 
-  private applyPoseToPlayer(p: any, pose: LivePoseState): void {
-    p.setParameter('ParamAngleX', pose.angleX);
-    p.setParameter('ParamAngleY', pose.angleY);
-    p.setParameter('ParamAngleZ', pose.angleZ);
-    p.setParameter('ParamBodyAngleX', pose.bodyX);
-    p.setParameter('ParamBodyAngleY', pose.bodyY);
-    p.setParameter('ParamBodyAngleZ', pose.bodyZ);
-    p.setParameter('ParamBodyLean', pose.bodyLean);
+  private isRebootModel(p: any, skinId = this.currentSkinId): boolean {
+    if (skinId.includes('Reboot')) return true;
+    return Array.isArray(p?.parameters) && p.parameters.includes('ParamPoseRelaxed');
+  }
+
+  private applyPoseToPlayer(p: any, pose: LivePoseState, skinId = this.currentSkinId): void {
+    const isReboot = this.isRebootModel(p, skinId);
+    p.setParameter('ParamAngleX', isReboot ? Math.max(-18, Math.min(18, pose.angleX)) : pose.angleX);
+    p.setParameter('ParamAngleY', isReboot ? Math.max(-12, Math.min(12, pose.angleY)) : pose.angleY);
+    p.setParameter('ParamAngleZ', isReboot ? Math.max(-10, Math.min(10, pose.angleZ)) : pose.angleZ);
+    p.setParameter('ParamBodyAngleX', isReboot ? Math.max(-7, Math.min(7, pose.bodyX)) : pose.bodyX);
+    p.setParameter('ParamBodyAngleY', isReboot ? Math.max(-4.5, Math.min(4.5, pose.bodyY)) : pose.bodyY);
+    p.setParameter('ParamBodyAngleZ', isReboot ? Math.max(-5, Math.min(5, pose.bodyZ)) : pose.bodyZ);
+    p.setParameter('ParamBodyLean', isReboot ? Math.max(-4, Math.min(4, pose.bodyLean)) : pose.bodyLean);
     p.setParameter('ParamEyeLOpen', pose.eyeLOpen);
     p.setParameter('ParamEyeROpen', pose.eyeROpen);
     p.setParameter('ParamEyeBallX', pose.eyeBallX);
     p.setParameter('ParamEyeBallY', pose.eyeBallY);
     p.setParameter('ParamMouthOpenY', pose.mouthOpenY);
     p.setParameter('ParamMouthForm', pose.mouthForm);
-    p.setParameter('ParamCheek', pose.cheek);
+    p.setParameter('ParamCheek', isReboot ? 0 : pose.cheek);
     p.setParameter('ParamBlush', pose.blush);
     p.setParameter('ParamTears', pose.tears);
     p.setParameter('ParamSweat', pose.sweat);
     p.setParameter('ParamGloom', pose.gloom);
-    p.setParameter('ParamSkelUpperBody', pose.skelUpperBody);
-    p.setParameter('ParamSkelLowerBody', pose.skelLowerBody);
-    p.setParameter('ParamArmLA', pose.armLA);
-    p.setParameter('ParamArmLB', pose.armLB);
-    p.setParameter('ParamHandL', pose.handL);
-    p.setParameter('ParamArmRA', pose.armRA);
-    p.setParameter('ParamArmRB', pose.armRB);
-    p.setParameter('ParamHandR', pose.handR);
-    p.setParameter('ParamLegLA', pose.legLA);
-    p.setParameter('ParamLegLB', pose.legLB);
-    p.setParameter('ParamFootL', pose.footL);
-    p.setParameter('ParamLegRA', pose.legRA);
-    p.setParameter('ParamLegRB', pose.legRB);
-    p.setParameter('ParamFootR', pose.footR);
-    p.setParameter('ParamSkelKneesIn', pose.skelKneesIn);
+    if (isReboot) {
+      p.setParameter('ParamPoseRelaxed', pose.armPose === 0 ? 1 : 0);
+      p.setParameter('ParamPoseCrossed', pose.armPose === 1 ? 1 : 0);
+    } else {
+      p.setParameter('ParamSkelUpperBody', pose.skelUpperBody);
+      p.setParameter('ParamSkelLowerBody', pose.skelLowerBody);
+      p.setParameter('ParamArmLA', pose.armLA);
+      p.setParameter('ParamArmLB', pose.armLB);
+      p.setParameter('ParamHandL', pose.handL);
+      p.setParameter('ParamArmRA', pose.armRA);
+      p.setParameter('ParamArmRB', pose.armRB);
+      p.setParameter('ParamHandR', pose.handR);
+      p.setParameter('ParamLegLA', pose.legLA);
+      p.setParameter('ParamLegLB', pose.legLB);
+      p.setParameter('ParamFootL', pose.footL);
+      p.setParameter('ParamLegRA', pose.legRA);
+      p.setParameter('ParamLegRB', pose.legRB);
+      p.setParameter('ParamFootR', pose.footR);
+      p.setParameter('ParamSkelKneesIn', pose.skelKneesIn);
+    }
   }
 
   setTargetFps(fps: 60 | 30 | 15): void {
@@ -231,9 +267,10 @@ export class Live2DEngine {
   clearViewOverride(): void {
     this.viewOverride = null;
     if (!this.player) return;
-    this.player.view.zoom = 0.86;
-    this.player.view.x = 0;
-    this.player.view.y = 42;
+    const base = this.getBaseView();
+    this.player.view.zoom = base.zoom;
+    this.player.view.x = base.x;
+    this.player.view.y = base.y;
   }
 
   getParameters(): string[] {
@@ -299,12 +336,17 @@ export class Live2DEngine {
 
       if (this.player && this.onFrameUpdate) {
         const frame = this.onFrameUpdate(dt);
-        const { exprParams, headBias, motion, lip, gaze } = frame;
+        const { exprParams, headBias, motion, lip, gaze, armPose = 0 } = frame;
         const p = this.player;
+        const isReboot = this.isRebootModel(p);
 
-        const angleX = Math.max(-30, Math.min(30, motion.angleX + headBias.x));
-        const angleY = Math.max(-20, Math.min(20, motion.angleY + headBias.y));
-        const angleZ = Math.max(-30, Math.min(30, motion.angleZ + headBias.z));
+        const rawAngleX = motion.angleX + headBias.x;
+        const rawAngleY = motion.angleY + headBias.y;
+        const rawAngleZ = motion.angleZ + headBias.z;
+        // Official E-mote Re:Boot 3/4 head stays crisp & proportional within natural yaw/pitch/roll bounds
+        const angleX = isReboot ? Math.max(-18, Math.min(18, rawAngleX * 0.72)) : Math.max(-30, Math.min(30, rawAngleX));
+        const angleY = isReboot ? Math.max(-12, Math.min(12, rawAngleY * 0.75)) : Math.max(-20, Math.min(20, rawAngleY));
+        const angleZ = isReboot ? Math.max(-10, Math.min(10, rawAngleZ * 0.65)) : Math.max(-30, Math.min(30, rawAngleZ));
 
         const baseEyeL = exprParams.ParamEyeLOpen ?? 1;
         const baseEyeR = exprParams.ParamEyeROpen ?? 1;
@@ -349,46 +391,58 @@ export class Live2DEngine {
         p.setParameter('ParamE', lip.vowelE);
         p.setParameter('ParamO', lip.vowelO);
 
-        // Native Face-Clipped Live2D Expression Variants (rendered inside WebGL under front hair!)
-        p.setParameter('ParamCheek', exprParams.ParamCheek ?? 0);
+        // Native GPU Face-Clipped Expression Variants (Multiply blush/gloom + clipped hair shadow/tears!)
+        p.setParameter('ParamCheek', isReboot ? 0 : (exprParams.ParamCheek ?? 0));
         p.setParameter('ParamBlush', blushVal);
         p.setParameter('ParamTears', tearsVal);
         p.setParameter('ParamSweat', sweatVal);
         p.setParameter('ParamGloom', exprParams.ParamGloom ?? 0);
 
-        // Body Deformers & Full 15-Bone Articulated Skeleton (Torso, Arms, Hands, Legs, Feet)
-        p.setParameter('ParamBodyAngleX', motion.bodyX);
-        p.setParameter('ParamBodyAngleY', motion.bodyY);
-        p.setParameter('ParamBodyAngleZ', motion.bodyZ);
-        p.setParameter('ParamBodyLean', motion.bodyLean);
-        p.setParameter('ParamBreath', motion.breath);
-        p.setParameter('ParamArmLSwing', motion.armLSwing);
-        p.setParameter('ParamArmRSwing', motion.armRSwing);
+        // Body Deformers: E-mote unified 2.5D + official Pose A/B switch for Re:Boot; full skeleton for Classic skins
+        const bodyX = isReboot ? Math.max(-7, Math.min(7, motion.bodyX * 0.65)) : motion.bodyX;
+        const bodyY = isReboot ? Math.max(-4.5, Math.min(4.5, motion.bodyY * 0.6)) : motion.bodyY;
+        const bodyZ = isReboot ? Math.max(-5, Math.min(5, motion.bodyZ * 0.6)) : motion.bodyZ;
+        const bodyLean = isReboot ? Math.max(-4, Math.min(4, motion.bodyLean * 0.55)) : motion.bodyLean;
 
-        p.setParameter('ParamSkelUpperBody', motion.skelUpperBody);
-        p.setParameter('ParamSkelLowerBody', motion.skelLowerBody);
-        p.setParameter('ParamArmLA', motion.armLA);
-        p.setParameter('ParamArmLB', motion.armLB);
-        p.setParameter('ParamHandL', motion.handL);
-        p.setParameter('ParamArmRA', motion.armRA);
-        p.setParameter('ParamArmRB', motion.armRB);
-        p.setParameter('ParamHandR', motion.handR);
-        p.setParameter('ParamLegLA', motion.legLA);
-        p.setParameter('ParamLegLB', motion.legLB);
-        p.setParameter('ParamFootL', motion.footL);
-        p.setParameter('ParamLegRA', motion.legRA);
-        p.setParameter('ParamLegRB', motion.legRB);
-        p.setParameter('ParamFootR', motion.footR);
-        p.setParameter('ParamSkelKneesIn', motion.skelKneesIn);
+        p.setParameter('ParamBodyAngleX', bodyX);
+        p.setParameter('ParamBodyAngleY', bodyY);
+        p.setParameter('ParamBodyAngleZ', bodyZ);
+        p.setParameter('ParamBodyLean', bodyLean);
+        p.setParameter('ParamBreath', motion.breath);
+
+        if (isReboot) {
+          p.setParameter('ParamPoseRelaxed', armPose === 0 ? 1 : 0);
+          p.setParameter('ParamPoseCrossed', armPose === 1 ? 1 : 0);
+        } else {
+          p.setParameter('ParamArmLSwing', motion.armLSwing);
+          p.setParameter('ParamArmRSwing', motion.armRSwing);
+          p.setParameter('ParamSkelUpperBody', motion.skelUpperBody);
+          p.setParameter('ParamSkelLowerBody', motion.skelLowerBody);
+          p.setParameter('ParamArmLA', motion.armLA);
+          p.setParameter('ParamArmLB', motion.armLB);
+          p.setParameter('ParamHandL', motion.handL);
+          p.setParameter('ParamArmRA', motion.armRA);
+          p.setParameter('ParamArmRB', motion.armRB);
+          p.setParameter('ParamHandR', motion.handR);
+          p.setParameter('ParamLegLA', motion.legLA);
+          p.setParameter('ParamLegLB', motion.legLB);
+          p.setParameter('ParamFootL', motion.footL);
+          p.setParameter('ParamLegRA', motion.legRA);
+          p.setParameter('ParamLegRB', motion.legRB);
+          p.setParameter('ParamFootR', motion.footR);
+          p.setParameter('ParamSkelKneesIn', motion.skelKneesIn);
+        }
 
         p.wind(motion.windX, motion.windY);
         if (!this.viewOverride) {
-          p.view.y = 42 + motion.canvasOffsetY;
+          const base = this.getBaseView();
+          const offY = isReboot ? Math.max(-8, Math.min(12, motion.canvasOffsetY * 0.45)) : motion.canvasOffsetY;
+          p.view.y = base.y + offY;
         }
 
         this.lastPose = {
           angleX, angleY, angleZ,
-          bodyX: motion.bodyX, bodyY: motion.bodyY, bodyZ: motion.bodyZ, bodyLean: motion.bodyLean,
+          bodyX, bodyY, bodyZ, bodyLean,
           eyeLOpen: eyeL, eyeROpen: eyeR,
           eyeBallX: gaze.x, eyeBallY: gaze.y,
           mouthOpenY: mouthOpen, mouthForm,
@@ -404,6 +458,7 @@ export class Live2DEngine {
           legLA: motion.legLA, legLB: motion.legLB, footL: motion.footL,
           legRA: motion.legRA, legRB: motion.legRB, footR: motion.footR,
           skelKneesIn: motion.skelKneesIn,
+          armPose,
         };
 
         p.update(dt);

@@ -2,6 +2,9 @@ import { contextBridge, ipcRenderer } from 'electron';
 
 export interface ChristinaBridge {
   setIgnoreMouseEvents: (ignore: boolean) => void;
+  startDrag: () => void;
+  moveDrag: () => void;
+  endDrag: () => void;
   moveWindowBy: (dx: number, dy: number) => void;
   setWindowScale: (scale: number) => void;
   setAlwaysOnTop: (onTop: boolean) => void;
@@ -17,10 +20,14 @@ export interface ChristinaBridge {
   onAgentCommand: (cb: (msg: { cmd: string; payload: Record<string, unknown> }) => void) => () => void;
   onToggleControls: (cb: () => void) => () => void;
   onClickThroughChanged: (cb: (locked: boolean) => void) => () => void;
+  onStatusChipChanged: (cb: (visible: boolean) => void) => () => void;
 }
 
 const bridge: ChristinaBridge = {
   setIgnoreMouseEvents: (ignore) => ipcRenderer.send('pet:ignore-mouse', ignore),
+  startDrag: () => ipcRenderer.send('pet:drag-start'),
+  moveDrag: () => ipcRenderer.send('pet:drag-move'),
+  endDrag: () => ipcRenderer.send('pet:drag-end'),
   moveWindowBy: (dx, dy) => ipcRenderer.send('pet:move-by', { dx, dy }),
   setWindowScale: (scale) => ipcRenderer.send('pet:set-scale', scale),
   setAlwaysOnTop: (onTop) => ipcRenderer.send('pet:set-always-on-top', onTop),
@@ -51,6 +58,11 @@ const bridge: ChristinaBridge = {
     const listener = (_e: unknown, locked: boolean) => cb(locked);
     ipcRenderer.on('pet:click-through-changed', listener);
     return () => ipcRenderer.removeListener('pet:click-through-changed', listener);
+  },
+  onStatusChipChanged: (cb) => {
+    const listener = (_e: unknown, visible: boolean) => cb(visible);
+    ipcRenderer.on('pet:status-chip-changed', listener);
+    return () => ipcRenderer.removeListener('pet:status-chip-changed', listener);
   },
 };
 

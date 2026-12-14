@@ -7,7 +7,13 @@
 
 ## Visual Showcase
 
-### All 8 Hot-Swappable Live2D Skins (Real WebGL GPU Rendering)
+### Steins;Gate Re:Boot Native Full-Body Live2D Skins (Real WebGL GPU Rendering)
+![Re:Boot Full-Body Live2D Skins & Poses](09_QA_Report/e2e_reboot/reboot_fullbody_montage.png)
+
+### Steins;Gate Re:Boot Native HD Facial Expressions (1:1 E-mote Resolution)
+![Re:Boot 12 Facial Expressions](09_QA_Report/e2e_reboot/reboot_12_expressions_montage.png)
+
+### Classic 8 Hot-Swappable Live2D Skins (All 10 Skins Hot-Swappable)
 ![All 8 Live2D Skins](09_QA_Report/live_8_skins_montage.png)
 
 ### All 20 Close-Up Expressions (Native Face-Clipped Blush, Tears & Sweat Under Front Hair)
@@ -39,7 +45,9 @@
    - Live speech energy modulates conversational arm gestures, head nods, and knee weight shifts in sync with Japanese dialogue.
    - **19 desktop motion clips** (`greeting`, `think`, `arms_crossed`, `hair_tuck`, `stretch`, `yawn`, `sit_edge` with swinging legs, `desk_sleep`, `laptop_work`, `read_notes`, `check_phone`, `drink_dr_pepper`, etc.) + **7 toggleable props** (Dr Pepper, flip phone, research notebook, laptop, headphones, Divergence Meter, lab flask).
 
-3. **8 Pixel-Aligned Hot-Swappable Skins**
+3. **10 Pixel-Aligned Hot-Swappable Skins (2 Re:Boot Official Native + 8 Classic)**
+   - `Skin_08_Reboot_Default` — **Steins;Gate Re:Boot Official Casual** (Default, 1:1 native huke E-mote HD face & full body)
+   - `Skin_09_Reboot_LabCoat` — **Steins;Gate Re:Boot Official Lab Coat** (1:1 native huke E-mote HD face & lab coat)
    - `Skin_00_Default` — Classic Kurisu (white shirt, red tie, khaki jacket, black shorts, tights, boots)
    - `Skin_01_LabCoat` — Future Gadget Lab white lab coat
    - `Skin_02_Maid` — Classic black & white lace maid outfit with headdress
@@ -70,12 +78,15 @@ pnpm install
 pnpm start
 ```
 
-### Build macOS App Bundle (`.dmg` / `.zip`)
+### Build macOS Apple Silicon (M1 / M2 / M3 / M4) App Bundle (`.dmg` / `.zip`)
 
 ```bash
 cd 07_Desktop_App
+pnpm install
 pnpm package:mac
 ```
+
+All 10 Live2D `.p2lrt` models (including both Steins;Gate Re:Boot native skins) and the WebAssembly runtime are pre-bundled in `07_Desktop_App/public/` with zero native C++ addons, so `pnpm package:mac` builds a standalone ARM64 `.dmg` and `.zip` directly on Apple Silicon Macs (output in `10_Deliverables/electron-dist/`).
 
 ### Run Automated Tests
 
@@ -117,9 +128,9 @@ curl -X POST http://127.0.0.1:38274/api/state \
 | Directory | Contents |
 | :--- | :--- |
 | `01_Master_Artwork/` | Canonical front master, 1024×1024 HD head, turnaround views |
-| `02_Skins/` | Source & registered full-body artwork for all 8 skins |
+| `02_Skins/` | Source & registered full-body artwork for all 10 skins |
 | `03_RGBA_Layers/` | Semantic RGBA decomposed layers + `layout.json` manifests + 7 props |
-| `04_Master_PSD/` | 8 editable layered RGB sRGB `.psd` master files |
+| `04_Master_PSD/` | 10 editable layered RGB sRGB `.psd` master files |
 | `05_Live2D_Models/` | Exported Cubism `.moc3`, `.cmo3`, `.physics3.json`, `.model3.json`, `rig_manifest.json` |
 | `06_Runtime_Models/` | Voice bank (`voices_manifest.json` + 32 normalized `.mp3` clips) |
 | `07_Desktop_App/` | Electron 35 + React 19 + TypeScript 5.9 + WebGL/WASM Live2D Desktop App |

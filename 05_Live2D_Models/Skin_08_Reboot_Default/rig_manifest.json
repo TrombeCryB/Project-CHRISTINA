@@ -1,0 +1,1139 @@
+{
+  "skin_id": "Skin_08_Reboot_Default",
+  "built_at": "2026-12-14T15:46:19Z",
+  "preset_group": "modern-full",
+  "skeleton": {
+    "enabled": false,
+    "mode": "emote_25d_dual_pose",
+    "bone_count": 0
+  },
+  "parameter_count": 66,
+  "parameters": [
+    {
+      "id": "ParamAngleX",
+      "name": "角度 X",
+      "min": -30.0,
+      "max": 30.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamAngleY",
+      "name": "角度 Y",
+      "min": -20.0,
+      "max": 20.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamAngleZ",
+      "name": "角度 Z",
+      "min": -30.0,
+      "max": 30.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamCheek",
+      "name": "脸红",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamGloom",
+      "name": "阴沉",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamEyeLOpen",
+      "name": "左眼开合",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 1.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamEyeROpen",
+      "name": "右眼开合",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 1.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamEyeBallX",
+      "name": "眼球 X",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamEyeBallY",
+      "name": "眼球 Y",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamEyeBallForm",
+      "name": "果冻眼",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamBrowLY",
+      "name": "左眉 Y",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamBrowRY",
+      "name": "右眉 Y",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamBrowLX",
+      "name": "左眉 左右",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamBrowRX",
+      "name": "右眉 左右",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamBrowLAngle",
+      "name": "左眉 角度",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamBrowRAngle",
+      "name": "右眉 角度",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamBrowLForm",
+      "name": "左眉 变形",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamBrowRForm",
+      "name": "右眉 变形",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamMouthForm",
+      "name": "嘴型",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamMouthOpenY",
+      "name": "嘴巴开合",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamA",
+      "name": "口型 A",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamI",
+      "name": "口型 I",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamU",
+      "name": "口型 U",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamE",
+      "name": "口型 E",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamO",
+      "name": "口型 O",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamMouthX",
+      "name": "嘴 左右",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamMouthPuckerWiden",
+      "name": "嘟嘴 / 咧嘴",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamMouthShrug",
+      "name": "耸嘴",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamMouthPressLipOpen",
+      "name": "抿嘴 / 唇分开",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamMouthFunnel",
+      "name": "嘴 漏斗口",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamMouthCornerL",
+      "name": "左侧口角",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamMouthCornerR",
+      "name": "右侧口角",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamMouthPuckerWidenL",
+      "name": "左侧鼓抿 / 拉宽",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamMouthPuckerWidenR",
+      "name": "右侧鼓抿 / 拉宽",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamCheekPuff",
+      "name": "鼓腮",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamJawOpen",
+      "name": "下颌张开",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamTongueOut",
+      "name": "吐舌",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamBodyAngleX",
+      "name": "身体角度 X",
+      "min": -10.0,
+      "max": 10.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamBodyAngleY",
+      "name": "身体角度 Y",
+      "min": -10.0,
+      "max": 10.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamBodyAngleZ",
+      "name": "身体角度 Z",
+      "min": -10.0,
+      "max": 10.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamBodyLean",
+      "name": "身体前后倾",
+      "min": -10.0,
+      "max": 10.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamProportion",
+      "name": "大小变（头身比）",
+      "min": -10.0,
+      "max": 10.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamBreath",
+      "name": "呼吸",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3430613836646439383632363a31",
+      "name": "前发6 第1段",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3430613836646439383632363a32",
+      "name": "前发6 第2段",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3430613836646439383632363a59",
+      "name": "前发6 弹跳",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a4c31",
+      "name": "后发1 左 第1段",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a4c32",
+      "name": "后发1 左 第2段",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a4c33",
+      "name": "后发1 左 第3段",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a4331",
+      "name": "后发1 中 第1段",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a4332",
+      "name": "后发1 中 第2段",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a4333",
+      "name": "后发1 中 第3段",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a5231",
+      "name": "后发1 右 第1段",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a5232",
+      "name": "后发1 右 第2段",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a5233",
+      "name": "后发1 右 第3段",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a59",
+      "name": "后发1 弹跳",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamBrowLSpring",
+      "name": "左眉 弹动",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamBrowRSpring",
+      "name": "右眉 弹动",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamMouthSpring",
+      "name": "嘴动回弹",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamBustY",
+      "name": "胸部 上下",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamBustX",
+      "name": "胸部 左右",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamBlush",
+      "name": "ParamBlush",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamPoseCrossed",
+      "name": "ParamPoseCrossed",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamPoseRelaxed",
+      "name": "ParamPoseRelaxed",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamSweat",
+      "name": "ParamSweat",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    },
+    {
+      "id": "ParamTears",
+      "name": "ParamTears",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "repeat": false
+    }
+  ],
+  "moc3_export": {
+    "state": "8de5562c-e091-46c1-a658-3fa9b0470c19:1:2",
+    "revision": "revision-cdf1d20e656f5f1a1be8a11190454f59b2765e1b0f0198d9b0fd8c520854065d",
+    "target": "moc3",
+    "compiler": "3.13.2",
+    "directory": "D:\\christina\\05_Live2D_Models\\Skin_08_Reboot_Default",
+    "files": [
+      "layout.moc3",
+      "layout.cdi3.json",
+      "layout.4096/texture_00.png",
+      "layout.4096/texture_01.png",
+      "layout.4096/texture_02.png",
+      "layout.4096/texture_03.png",
+      "layout.4096/texture_04.png",
+      "layout.4096/texture_05.png",
+      "layout.4096/texture_06.png",
+      "layout.4096/texture_07.png",
+      "layout.physics3.json",
+      "layout.smile.exp3.json",
+      "layout.sad.exp3.json",
+      "layout.angry.exp3.json",
+      "layout.surprised.exp3.json",
+      "layout.shy.exp3.json",
+      "layout.gloom.exp3.json",
+      "layout.model3.json"
+    ],
+    "losses": [
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d486169724261636b466f6c6c6f77",
+        "feature": "parameter_grid",
+        "handling": "approximated",
+        "note": "4-axis keyform grid exceeds the target's 3 axes"
+      },
+      {
+        "object": "ArtMeshFaceDetail3",
+        "feature": "blend_mode",
+        "handling": "approximated",
+        "note": "Before Cubism 5.3: multiply becomes multiply"
+      },
+      {
+        "object": "ArtMeshFaceDetail4",
+        "feature": "blend_mode",
+        "handling": "approximated",
+        "note": "Before Cubism 5.3: multiply becomes multiply"
+      },
+      {
+        "object": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3430613836646439383632363a31",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Parameter change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6)"
+      },
+      {
+        "object": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3430613836646439383632363a32",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Parameter change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383-2)"
+      },
+      {
+        "object": "modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383a6c617965725f3430613836646439383632363a59",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Parameter change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m7:636861696e2d706172616d657465723a46726f6e743a31383-3)"
+      },
+      {
+        "object": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a4c31",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Parameter change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c6)"
+      },
+      {
+        "object": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a4c32",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Parameter change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6-2)"
+      },
+      {
+        "object": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a4c33",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Parameter change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6-3)"
+      },
+      {
+        "object": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a4331",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Parameter change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6-4)"
+      },
+      {
+        "object": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a4332",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Parameter change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6-5)"
+      },
+      {
+        "object": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a4333",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Parameter change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6-6)"
+      },
+      {
+        "object": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a5231",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Parameter change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6-7)"
+      },
+      {
+        "object": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a5232",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Parameter change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6-8)"
+      },
+      {
+        "object": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a5233",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Parameter change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6-9)"
+      },
+      {
+        "object": "modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a6c617965725f6134303436633739666162333a59",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Parameter change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m7:636861696e2d706172616d657465723a4261636b3a31383a-10)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d426f64795859",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d426f647)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d426f64794c65616e",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d426f6-2)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d426f64795a427265617468",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d426f6-3)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d48656164526f746174696f6e",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d4865616)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d48656164436f6e7461696e6572",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d48656-2)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d466163654e696e65506f7365",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d4661636)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d4d6f7574685368617065426f7468",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d4d6f757)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d42726f7773",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d42726f7)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d42726f7753686170654c",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d42726-2)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d42726f77536861706552",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d42726-3)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d45796573",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d4579657)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d45796553686170654c",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d4579655)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d4972697350726573657276654c",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d4972697)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d45796547617a654c",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d4579654)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d457965536861706552",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d45796-2)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d49726973507265736572766552",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d49726-2)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d45796547617a6552",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d45796-3)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d4e6f73655368617065426f7468",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d4e6f736)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d46616365436f6e746f7572",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d46616-2)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d45617273",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d4561727)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d4561724f63636c7573696f6e4c",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d4561724)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d4561724f63636c7573696f6e52",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d45617-2)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d4861697246726f6e74466f6c6c6f77",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d4861697)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d4861697246726f6e7450687973696373",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d48616-2)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d506169725f46726f6e744861697253696465",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d5061697)"
+      },
+      {
+        "object": "modifier:m7:7368617265642f6465666f726d65723a536f75726365436861696e3a46726f6e743a31383a6c617965725f343061383664643938363236",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m7:7368617265642f6465666f726d65723a536f757263654368616)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d486169724261636b466f6c6c6f77",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d48616-3)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d486169724261636b50687973696373",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d48616-4)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d506169725f4261636b48616972",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d50616-2)"
+      },
+      {
+        "object": "modifier:m7:7368617265642f6465666f726d65723a536f75726365436861696e3a4261636b3a31383a6c617965725f613430343663373966616233",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m7:7368617265642f6465666f726d65723a536f7572636543686-2)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d4c656773",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d4c65677)"
+      },
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d506169725f4c6567776561724c6567",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Deformer change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m1:7368617265642f6465666f726d65723a4465666f726d50616-3)"
+      },
+      {
+        "object": "modifier:m31:7365652d7468726f7567683a4172744d657368457965436c6f73654c",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Drawable change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m31:7365652d7468726f7567683a4172744d657368457965436c6f)"
+      },
+      {
+        "object": "modifier:m31:7365652d7468726f7567683a4172744d657368457965436c6f736552",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Drawable change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m31:7365652d7468726f7567683a4172744d657368457965436c-2)"
+      },
+      {
+        "object": "modifier:m31:7365652d7468726f7567683a4172744d6573684579656c6173684c",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Drawable change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m31:7365652d7468726f7567683a4172744d6573684579656c6173)"
+      },
+      {
+        "object": "modifier:m31:7365652d7468726f7567683a4172744d6573684579656c61736852",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Drawable change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m31:7365652d7468726f7567683a4172744d6573684579656c61-2)"
+      },
+      {
+        "object": "modifier:m31:7365652d7468726f7567683a4172744d65736846726f6e7448616972",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Drawable change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m31:7365652d7468726f7567683a4172744d65736846726f6e7448)"
+      },
+      {
+        "object": "modifier:m31:7365652d7468726f7567683a4172744d65736846726f6e74486169724c",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Drawable change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m31:7365652d7468726f7567683a4172744d65736846726f6e74-2)"
+      },
+      {
+        "object": "modifier:m31:7365652d7468726f7567683a4172744d65736846726f6e744861697252",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Drawable change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m31:7365652d7468726f7567683a4172744d65736846726f6e74-3)"
+      },
+      {
+        "object": "modifier:m32:7365652d7468726f7567683a4172744d65736845796562726f774c",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Drawable change not representable: IdTruncated(recordByteWidth=64, writtenId=modifier:m32:7365652d7468726f7567683a4172744d65736845796562726f)"
+      },
+      {
+        "object": "modifier:m32:7365652d7468726f7567683a4172744d65736845796562726f7752",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Drawable change not representable: IdTruncatedAndDisambiguated(recordByteWidth=64, writtenId=modifier:m32:7365652d7468726f7567683a4172744d6573684579656272-2)"
+      }
+    ]
+  },
+  "cmo3_export": {
+    "state": "8de5562c-e091-46c1-a658-3fa9b0470c19:1:2",
+    "revision": "revision-cdf1d20e656f5f1a1be8a11190454f59b2765e1b0f0198d9b0fd8c520854065d",
+    "target": "cmo3",
+    "compiler": "3.13.2",
+    "directory": "D:\\christina\\05_Live2D_Models\\Skin_08_Reboot_Default",
+    "files": [
+      "layout.cmo3"
+    ],
+    "losses": [
+      {
+        "object": "modifier:m1:7368617265642f6465666f726d65723a4465666f726d486169724261636b466f6c6c6f77",
+        "feature": "parameter_grid",
+        "handling": "approximated",
+        "note": "4-axis keyform grid exceeds the target's 3 axes"
+      },
+      {
+        "object": "ArtMeshFaceDetail3",
+        "feature": "blend_mode",
+        "handling": "approximated",
+        "note": "Before Cubism 5.3: multiply becomes multiply"
+      },
+      {
+        "object": "ArtMeshFaceDetail4",
+        "feature": "blend_mode",
+        "handling": "approximated",
+        "note": "Before Cubism 5.3: multiply becomes multiply"
+      },
+      {
+        "object": "front hair bangs（透过刘海）,front hair side-l（透过刘海）,front hair side-r（透过刘海）",
+        "feature": "structure",
+        "handling": "approximated",
+        "note": "Fractional draw orders renumbered to whole numbers; the stacking is unchanged"
+      },
+      {
+        "object": "*",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Document change not representable: AtlasPageNotRecomposed"
+      },
+      {
+        "object": "art-0/layer_00429300c67f",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'front hair shadow'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_0ca6a005503a",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'eyewhite-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_1be9a78d6bc1",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'mouth open'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_315656153371",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'tooth-t'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_316055823af4",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'facedetail tears'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_320f6a276b37",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'front hair side-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_40a86dd98626",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'front hair bangs'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_41fb73fab38b",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'ear-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_45486cbb88fb",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'eyebrow-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_49f389a7026f",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'facedetail blush'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_81439ec09e99",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'nose'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_9064aa537a4f",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'front hair side-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_937e8de87e21",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'ear-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_a1326b89e8a8",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'facedetail gloom'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_aba50166b8a5",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'eyebrow-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_b04447d9537b",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'tongue'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_b573676c2c26",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'eye close-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_bc2ddf60aed3",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'irides-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_bf3fda833e5a",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'neck'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_c6070e620bec",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'mouth close'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_c85fd4c9a2fe",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'facedetail sweat'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_d36d1f7ce243",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'eyelash-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_e797086f3891",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'eyelash-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_e848a374f7d6",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'eyewhite-l'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_f82e13d17702",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'tooth-b'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_fa827d730d52",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'irides-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_fd130908614f",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'face'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "art-0/layer_fe01c6e98a3e",
+        "feature": "texture_size",
+        "handling": "approximated",
+        "note": "Atlas holds 2.09x the canvas resolution of 'eye close-r'; Cubism Editor rebuilds the atlas from canvas-resolution layers"
+      },
+      {
+        "object": "smile,sad,angry,surprised,shy,gloom",
+        "feature": "structure",
+        "handling": "dropped",
+        "note": "Expressions are not stored in cmo3 or can3; the moc3 export writes them as exp3"
+      }
+    ]
+  },
+  "p2lrt_export": {
+    "state": "8de5562c-e091-46c1-a658-3fa9b0470c19:1:2",
+    "revision": "revision-cdf1d20e656f5f1a1be8a11190454f59b2765e1b0f0198d9b0fd8c520854065d",
+    "target": "p2lrt",
+    "compiler": "3.13.2",
+    "directory": "D:\\christina\\06_Runtime_Models\\Skin_08_Reboot_Default",
+    "files": [
+      "layout.p2lrt"
+    ],
+    "losses": []
+  }
+}

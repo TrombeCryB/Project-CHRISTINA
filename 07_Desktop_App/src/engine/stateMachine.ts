@@ -67,7 +67,7 @@ export class PetStateMachine {
   private lastAmbientAt = 0;
   private listeners = new Set<(snap: PetStateSnapshot) => void>();
 
-  constructor(initialSkinId = 'Skin_00_Default') {
+  constructor(initialSkinId = 'Skin_08_Reboot_Default') {
     const now = Date.now();
     this.state = {
       coreState: 'Idle',

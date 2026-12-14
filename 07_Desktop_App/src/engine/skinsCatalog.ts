@@ -1,6 +1,6 @@
 /**
  * Project CHRISTINA — Skin & Prop Catalog Definitions
- * All 8 skins share identical canonical 1664x2496 skeleton, head, face, hair, and Live2D parameter space.
+ * All 10 skins share identical canonical 1664x2496 skeleton, head, face, hair, and Live2D parameter space.
  */
 
 export interface SkinDefinition {
@@ -130,7 +130,33 @@ export const PROP_CATALOG: PropDefinition[] = [
   },
 ];
 
+export const DEFAULT_SKIN_ID = 'Skin_08_Reboot_Default';
+
 export const SKIN_CATALOG: SkinDefinition[] = [
+  {
+    id: 'Skin_08_Reboot_Default',
+    name: 'Re:Boot Official Casual',
+    nameCn: 'Re:Boot 官方常服',
+    description: 'Steins;Gate Re:Boot 官方原生拆件（huke 瞳纹・卡其外套・黑丝绿靴）',
+    p2lrtUrl: './models/Skin_08_Reboot_Default.p2lrt',
+    thumbnailUrl: './thumbnails/Skin_08_Reboot_Default.png',
+    accentColor: '#d45a46',
+    sourceNote: 'Steins;Gate Re:Boot PC native E-mote layered rig (牧瀬紅莉栖ab)',
+    compatibleMotions: ALL_MOTIONS,
+    compatibleProps: [...ALL_PROPS],
+  },
+  {
+    id: 'Skin_09_Reboot_LabCoat',
+    name: 'Re:Boot Official Lab Coat',
+    nameCn: 'Re:Boot 官方白大褂',
+    description: 'Steins;Gate Re:Boot 官方原生白大褂（未来道具研究所 Lab Member 004）',
+    p2lrtUrl: './models/Skin_09_Reboot_LabCoat.p2lrt',
+    thumbnailUrl: './thumbnails/Skin_09_Reboot_LabCoat.png',
+    accentColor: '#9ab4dc',
+    sourceNote: 'Steins;Gate Re:Boot PC native E-mote layered rig (牧瀬紅莉栖ab_白衣)',
+    compatibleMotions: ALL_MOTIONS,
+    compatibleProps: [...ALL_PROPS],
+  },
   {
     id: 'Skin_00_Default',
     name: 'Classic Casual',

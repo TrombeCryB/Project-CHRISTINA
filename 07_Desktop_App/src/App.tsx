@@ -35,7 +35,7 @@ export function App() {
   const engineRef = useRef<Live2DEngine | null>(null);
   const exprCtrlRef = useRef(new ExpressionController());
   const motionCtrlRef = useRef(new MotionController());
-  const fsmRef = useRef(new PetStateMachine('Skin_00_Default'));
+  const fsmRef = useRef(new PetStateMachine('Skin_08_Reboot_Default'));
   const voiceRef = useRef<VoiceEngine | null>(null);
 
   const [petState, setPetState] = useState<PetStateSnapshot>(() => fsmRef.current.getSnapshot());
@@ -53,6 +53,11 @@ export function App() {
 
   // User preferences
   const [scale, setScale] = useState(1.0);
+  const [viewMode, setViewMode] = useState<'full' | 'bust'>('full');
+  const [showStatusChip, setShowStatusChip] = useState(false);
+  const [armPoseMode, setArmPoseMode] = useState<'auto' | 'relaxed' | 'crossed'>('auto');
+  const armPoseModeRef = useRef<'auto' | 'relaxed' | 'crossed'>('auto');
+  armPoseModeRef.current = armPoseMode;
   const [alwaysOnTop, setAlwaysOnTop] = useState(true);
   const [clickThroughLocked, setClickThroughLocked] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -202,7 +207,8 @@ export function App() {
 
     const engine = new Live2DEngine(canvas, (dt) => {
       const exprOut = exprCtrlRef.current.update(dt);
-      const primaryDef = EXPRESSION_MAP[exprCtrlRef.current.getActiveBlend().primary] ?? EXPRESSION_MAP.Neutral;
+      const activePrimary = exprCtrlRef.current.getActiveBlend().primary;
+      const primaryDef = EXPRESSION_MAP[activePrimary] ?? EXPRESSION_MAP.Neutral;
       const lipOut = voice.sampleLipSync(dt);
       const motionOut = motionCtrlRef.current.update(
         dt,
@@ -212,12 +218,28 @@ export function App() {
       );
       const gaze = motionCtrlRef.current.getGaze();
 
+      // Official Steins;Gate Re:Boot E-mote Pose A (hanging) <-> Pose B (arms-crossed) switching!
+      const curMotion = motionCtrlRef.current.getMotion();
+      let armPose: 0 | 1 = 0;
+      if (armPoseModeRef.current === 'crossed') {
+        armPose = 1;
+      } else if (armPoseModeRef.current === 'relaxed') {
+        armPose = 0;
+      } else {
+        const crossedMotions = new Set(['arms_crossed', 'think', 'observe']);
+        const crossedExprs = new Set<ExpressionName>(['Tsundere', 'Annoyed', 'Angry', 'Disdain', 'Smirk', 'Focused', 'Determined']);
+        if (crossedMotions.has(curMotion) || (curMotion === 'idle' && crossedExprs.has(activePrimary))) {
+          armPose = 1;
+        }
+      }
+
       return {
         exprParams: exprOut.params,
         headBias: exprOut.headBias,
         motion: motionOut,
         lip: lipOut,
         gaze,
+        armPose,
       };
     });
     engineRef.current = engine;
@@ -236,10 +258,15 @@ export function App() {
       }
       if (info) setApiInfo(info);
 
-      let initSkin = 'Skin_00_Default';
+      let initSkin = 'Skin_08_Reboot_Default';
       if (saved) {
         if (typeof saved.skinId === 'string' && SKIN_MAP[saved.skinId]) initSkin = saved.skinId;
         if (typeof saved.scale === 'number') setScale(saved.scale);
+        if (saved.viewMode === 'full' || saved.viewMode === 'bust') {
+          setViewMode(saved.viewMode);
+          engine.setViewMode(saved.viewMode);
+        }
+        if (typeof saved.showStatusChip === 'boolean') setShowStatusChip(saved.showStatusChip);
         if (typeof saved.alwaysOnTop === 'boolean') setAlwaysOnTop(saved.alwaysOnTop);
         if (typeof saved.clickThroughLocked === 'boolean') setClickThroughLocked(saved.clickThroughLocked);
         if (typeof saved.muted === 'boolean') { setMuted(saved.muted); voice.setMuted(saved.muted); }
@@ -275,6 +302,7 @@ export function App() {
     });
     const unsubToggle = window.christina?.onToggleControls(() => setPanelOpen((o) => !o));
     const unsubLock = window.christina?.onClickThroughChanged((locked) => setClickThroughLocked(locked));
+    const unsubStatusChip = window.christina?.onStatusChipChanged((visible) => setShowStatusChip(visible));
     const unsubAgent = window.christina?.onAgentCommand(({ cmd, payload }) => {
       if (cmd === 'expression' && typeof payload.expression === 'string') {
         triggerExpression(
@@ -334,6 +362,14 @@ export function App() {
       getRenderStats: () => ({ ...engine.getStats() }),
       openPanel: (open) => setPanelOpen(open),
       setView: (z: number, x = 0, y = 0) => engine.setView(z, x, y),
+      setViewMode: (m: 'full' | 'bust') => {
+        setViewMode(m);
+        engine.setViewMode(m);
+      },
+      setArmPose: (m: 'auto' | 'relaxed' | 'crossed') => {
+        armPoseModeRef.current = m;
+        setArmPoseMode(m);
+      },
       clearView: () => engine.clearViewOverride(),
     };
 
@@ -364,6 +400,7 @@ export function App() {
       unsubCursor?.();
       unsubToggle?.();
       unsubLock?.();
+      unsubStatusChip?.();
       unsubAgent?.();
       voice.stop();
       engine.dispose();
@@ -382,7 +419,11 @@ export function App() {
       const dy = e.screenY - dragRef.current.lastY;
       if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
         dragRef.current.moved = true;
-        window.christina?.moveWindowBy(dx, dy);
+        if (window.christina?.moveDrag) {
+          window.christina.moveDrag();
+        } else {
+          window.christina?.moveWindowBy(dx, dy);
+        }
         dragRef.current.lastX = e.screenX;
         dragRef.current.lastY = e.screenY;
       }
@@ -410,6 +451,7 @@ export function App() {
     const hit = engineRef.current?.hitTest(e.clientX, e.clientY);
     if (!hit) return;
     dragRef.current = { active: true, moved: false, lastX: e.screenX, lastY: e.screenY };
+    window.christina?.startDrag?.();
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
@@ -417,6 +459,7 @@ export function App() {
     if (!dragRef.current.active) return;
     const wasMoved = dragRef.current.moved;
     dragRef.current.active = false;
+    window.christina?.endDrag?.();
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {}
@@ -508,10 +551,12 @@ export function App() {
         </div>
       )}
 
-      {/* Subtle status badge & quick buttons on hover */}
-      <div className={`status-chip ${isSpeaking ? 'visible' : ''}`}>
-        {petState.coreState} · {petState.expression.primary} · {renderStats.fps} FPS
-      </div>
+      {/* Subtle status badge (hidden by default; toggleable in Settings or System Tray) */}
+      {showStatusChip && (
+        <div className={`status-chip ${isSpeaking ? 'visible' : ''}`}>
+          {petState.coreState} · {petState.expression.primary} · {renderStats.fps} FPS
+        </div>
+      )}
 
       <div className={`quick-pills ${panelOpen ? 'visible' : ''}`}>
         <button
@@ -537,6 +582,18 @@ export function App() {
           onClick={() => voiceRef.current?.playVoiceId('evt_amadeus')}
         >
           A
+        </button>
+        <button
+          className="pill-btn"
+          title={viewMode === 'full' ? '切换半身特写（游戏立绘视角）' : '切换全身视图'}
+          onClick={() => {
+            const next = viewMode === 'full' ? 'bust' : 'full';
+            setViewMode(next);
+            engineRef.current?.setViewMode(next);
+            window.christina?.saveSettings({ viewMode: next });
+          }}
+        >
+          {viewMode === 'full' ? '半' : '全'}
         </button>
         <button
           className="pill-btn"
@@ -568,7 +625,7 @@ export function App() {
           <div className="panel-tabs">
             {(
               [
-                ['skins', '换装(8)'],
+                ['skins', `换装(${SKIN_CATALOG.length})`],
                 ['expressions', '表情&语音'],
                 ['motions', '动作&道具'],
                 ['agent', 'Agent&TTS'],
@@ -800,6 +857,41 @@ export function App() {
             {activeTab === 'settings' && (
               <>
                 <div className="row-control">
+                  <span>立绘构图视角</span>
+                  <div style={{ display: 'flex', gap: 4 }}>
+                    {([['full', '全身'], ['bust', '半身特写']] as const).map(([mode, lbl]) => (
+                      <button
+                        key={mode}
+                        className={`chip-btn ${viewMode === mode ? 'active' : ''}`}
+                        onClick={() => {
+                          setViewMode(mode);
+                          engineRef.current?.setViewMode(mode);
+                          window.christina?.saveSettings({ viewMode: mode });
+                        }}
+                      >
+                        {lbl}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="row-control">
+                  <span>Re:Boot 手臂差分</span>
+                  <div style={{ display: 'flex', gap: 4 }}>
+                    {([['auto', '跟随表情'], ['relaxed', '自然垂手'], ['crossed', '官方抱臂']] as const).map(([pm, lbl]) => (
+                      <button
+                        key={pm}
+                        className={`chip-btn ${armPoseMode === pm ? 'active' : ''}`}
+                        onClick={() => {
+                          armPoseModeRef.current = pm;
+                          setArmPoseMode(pm);
+                        }}
+                      >
+                        {lbl}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="row-control">
                   <span>桌宠缩放 ({Math.round(scale * 100)}%)</span>
                   <input
                     type="range"
@@ -856,6 +948,17 @@ export function App() {
                     onChange={(e) => {
                       setAutoVoiceOnExpr(e.target.checked);
                       window.christina?.saveSettings({ autoVoiceOnExpression: e.target.checked });
+                    }}
+                  />
+                </label>
+                <label className="row-control">
+                  <span>显示左下角状态条 (动作/表情/帧率)</span>
+                  <input
+                    type="checkbox"
+                    checked={showStatusChip}
+                    onChange={(e) => {
+                      setShowStatusChip(e.target.checked);
+                      window.christina?.saveSettings({ showStatusChip: e.target.checked });
                     }}
                   />
                 </label>

@@ -15,6 +15,8 @@ interface PersistedSettings {
   x?: number;
   y?: number;
   scale: number;
+  viewMode: 'full' | 'bust';
+  showStatusChip: boolean;
   skinId: string;
   alwaysOnTop: boolean;
   clickThroughLocked: boolean;
@@ -29,7 +31,9 @@ interface PersistedSettings {
 
 const DEFAULT_SETTINGS: PersistedSettings = {
   scale: 1.0,
-  skinId: 'Skin_00_Default',
+  viewMode: 'full',
+  showStatusChip: false,
+  skinId: 'Skin_08_Reboot_Default',
   alwaysOnTop: true,
   clickThroughLocked: false,
   muted: false,
@@ -48,10 +52,14 @@ let win: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let apiServer: LocalAgentApiServer | null = null;
 let cursorTimer: NodeJS.Timeout | null = null;
+let saveMoveTimer: NodeJS.Timeout | null = null;
+let currentWinW = BASE_W;
+let currentWinH = BASE_H;
+let dragAnchor: { cursorX: number; cursorY: number; winX: number; winY: number } | null = null;
 let settings: PersistedSettings = { ...DEFAULT_SETTINGS };
 let latestRendererStatus: Record<string, unknown> = {
   coreState: 'Idle',
-  skinId: 'Skin_00_Default',
+  skinId: 'Skin_08_Reboot_Default',
   expression: 'Neutral',
   motion: 'idle',
   fps: 60,
@@ -80,6 +88,8 @@ function saveSettings(): void {
 function createTrayIcon(): Electron.NativeImage {
   // Prefer Kurisu thumbnail for crisp tray icon on macOS/Windows
   const candidates = [
+    path.join(__dirname, '../dist/thumbnails/Skin_08_Reboot_Default.png'),
+    path.join(__dirname, '../public/thumbnails/Skin_08_Reboot_Default.png'),
     path.join(__dirname, '../dist/thumbnails/Skin_00_Default.png'),
     path.join(__dirname, '../public/thumbnails/Skin_00_Default.png'),
   ];
@@ -97,11 +107,14 @@ function applyWindowSizeForScale(scale: number): void {
   const clamped = Math.max(0.55, Math.min(1.8, scale));
   const w = Math.round(BASE_W * clamped);
   const h = Math.round(BASE_H * clamped);
-  const [cx, cy] = win.getPosition();
-  const [ow, oh] = win.getSize();
+  currentWinW = w;
+  currentWinH = h;
+  const b = win.getBounds();
   // Anchor bottom-center when scaling so Kurisu stays planted on desktop edge!
-  const nx = Math.round(cx + (ow - w) / 2);
-  const ny = Math.round(cy + (oh - h));
+  const nx = Math.round(b.x + (b.width - w) / 2);
+  const ny = Math.round(b.y + (b.height - h));
+  win.setMinimumSize(w, h);
+  win.setMaximumSize(w, h);
   win.setBounds({ x: nx, y: ny, width: w, height: h }, false);
 }
 
@@ -111,6 +124,8 @@ function createMainWindow(): void {
   const work = display.workArea;
   const w = Math.round(BASE_W * settings.scale);
   const h = Math.round(BASE_H * settings.scale);
+  currentWinW = w;
+  currentWinH = h;
 
   // Validate saved coordinates exist on any connected display
   let x = settings.x ?? (work.x + work.width - w - 36);
@@ -134,7 +149,11 @@ function createMainWindow(): void {
     backgroundColor: '#00000000',
     frame: false,
     hasShadow: false,
-    resizable: true,
+    resizable: false,
+    minWidth: w,
+    minHeight: h,
+    maxWidth: w,
+    maxHeight: h,
     alwaysOnTop: settings.alwaysOnTop,
     skipTaskbar: false,
     webPreferences: {
@@ -160,10 +179,11 @@ function createMainWindow(): void {
 
   win.on('moved', () => {
     if (!win || win.isDestroyed()) return;
-    const [mx, my] = win.getPosition();
-    settings.x = mx;
-    settings.y = my;
-    saveSettings();
+    const b = win.getBounds();
+    settings.x = b.x;
+    settings.y = b.y;
+    if (saveMoveTimer) clearTimeout(saveMoveTimer);
+    saveMoveTimer = setTimeout(() => saveSettings(), 220);
   });
 
   win.on('closed', () => {
@@ -194,6 +214,8 @@ function sendAgentCmd(cmd: string, payload: Record<string, unknown>): void {
 function rebuildTrayMenu(): void {
   if (!tray) return;
   const skinItems = [
+    ['Skin_08_Reboot_Default', 'Re:Boot 官方常服'],
+    ['Skin_09_Reboot_LabCoat', 'Re:Boot 官方白大褂'],
     ['Skin_00_Default', '经典默认服装'],
     ['Skin_01_LabCoat', '白色实验室大褂'],
     ['Skin_02_Maid', '黑白女仆装'],
@@ -234,7 +256,7 @@ function rebuildTrayMenu(): void {
         }
       },
     },
-    { label: '切换皮肤 (8套)', submenu: skinItems },
+    { label: '切换皮肤 (10套)', submenu: skinItems },
     { label: '快速表情 + 语音', submenu: exprItems },
     {
       label: '播放 Amadeus 问候语音',
@@ -249,6 +271,18 @@ function rebuildTrayMenu(): void {
         settings.alwaysOnTop = item.checked;
         saveSettings();
         if (win && !win.isDestroyed()) win.setAlwaysOnTop(settings.alwaysOnTop, 'floating');
+      },
+    },
+    {
+      label: '显示左下角状态条 (动作/表情/帧率)',
+      type: 'checkbox',
+      checked: settings.showStatusChip,
+      click: (item) => {
+        settings.showStatusChip = item.checked;
+        saveSettings();
+        if (win && !win.isDestroyed()) {
+          win.webContents.send('pet:status-chip-changed', settings.showStatusChip);
+        }
       },
     },
     {
@@ -346,10 +380,35 @@ function registerIpcAndShortcuts(): void {
     }
   });
 
+  // Absolute screen-cursor drag anchor + fixed setBounds width/height prevents Windows High-DPI window growth!
+  ipcMain.on('pet:drag-start', () => {
+    if (!win || win.isDestroyed()) return;
+    const pt = screen.getCursorScreenPoint();
+    const b = win.getBounds();
+    dragAnchor = { cursorX: pt.x, cursorY: pt.y, winX: b.x, winY: b.y };
+  });
+
+  ipcMain.on('pet:drag-move', () => {
+    if (!win || win.isDestroyed() || !dragAnchor) return;
+    const pt = screen.getCursorScreenPoint();
+    const nx = Math.round(dragAnchor.winX + (pt.x - dragAnchor.cursorX));
+    const ny = Math.round(dragAnchor.winY + (pt.y - dragAnchor.cursorY));
+    win.setBounds({ x: nx, y: ny, width: currentWinW, height: currentWinH }, false);
+  });
+
+  ipcMain.on('pet:drag-end', () => {
+    dragAnchor = null;
+    if (!win || win.isDestroyed()) return;
+    const b = win.getBounds();
+    settings.x = b.x;
+    settings.y = b.y;
+    saveSettings();
+  });
+
   ipcMain.on('pet:move-by', (_e, { dx, dy }: { dx: number; dy: number }) => {
     if (!win || win.isDestroyed()) return;
-    const [x, y] = win.getPosition();
-    win.setPosition(Math.round(x + dx), Math.round(y + dy), false);
+    const b = win.getBounds();
+    win.setBounds({ x: Math.round(b.x + dx), y: Math.round(b.y + dy), width: currentWinW, height: currentWinH }, false);
   });
 
   ipcMain.on('pet:set-scale', (_e, scale: number) => {
@@ -423,6 +482,7 @@ async function startApiServer(): Promise<void> {
         uptimeSec: Math.round(process.uptime()),
       }),
       getSkins: () => [
+        'Skin_08_Reboot_Default', 'Skin_09_Reboot_LabCoat',
         'Skin_00_Default', 'Skin_01_LabCoat', 'Skin_02_Maid', 'Skin_03_Swimsuit',
         'Skin_04_Winter', 'Skin_05_SERN', 'Skin_06_Pajamas', 'Skin_07_EveningDress',
       ],
