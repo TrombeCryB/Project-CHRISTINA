@@ -25,6 +25,7 @@ interface PersistedSettings {
   clickThroughLocked: boolean;
   muted: boolean;
   volume: number;
+  bubbleOpacity: number;
   fpsMode: 60 | 30 | 15;
   openAtLogin: boolean;
   autoVoiceOnExpression: boolean;
@@ -43,6 +44,7 @@ const DEFAULT_SETTINGS: PersistedSettings = {
   clickThroughLocked: false,
   muted: false,
   volume: 0.88,
+  bubbleOpacity: 0.82,
   fpsMode: 60,
   openAtLogin: false,
   autoVoiceOnExpression: true,
@@ -67,6 +69,7 @@ let bubbleState: {
   tag: string;
   isError: boolean;
   viewMode: 'full' | 'bust';
+  bgOpacity: number;
 } = {
   visible: false,
   text: '',
@@ -74,8 +77,9 @@ let bubbleState: {
   tag: 'KURISU',
   isError: false,
   viewMode: 'full',
+  bgOpacity: 0.82,
 };
-let pendingBubblePayload: { text: string; textCn: string; tag: string; isError: boolean; seq: number } | null = null;
+let pendingBubblePayload: { text: string; textCn: string; tag: string; isError: boolean; bgOpacity: number; seq: number } | null = null;
 let tray: Tray | null = null;
 let apiServer: LocalAgentApiServer | null = null;
 const aiBrain = new AiBrainManager();
@@ -202,7 +206,7 @@ function ensureBubbleWindow(): BrowserWindow {
 
   if (process.platform === 'darwin') {
     bubbleWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
-    bubbleWin.setAlwaysOnTop(settings.alwaysOnTop, 'floating');
+    bubbleWin.setAlwaysOnTop(settings.alwaysOnTop, 'floating', 1);
   }
 
   bubbleWin.webContents.on('did-finish-load', () => {
@@ -261,8 +265,11 @@ function repositionBubbleWindow(showIfActive = false): void {
       tailOffsetPx: layout.tailOffsetPx,
     });
   }
-  if (showIfActive && !bubbleWin.isVisible()) {
-    bubbleWin.showInactive();
+  if (showIfActive) {
+    if (!bubbleWin.isVisible()) {
+      bubbleWin.showInactive();
+    }
+    bubbleWin.moveTop();
   }
 }
 
@@ -633,8 +640,8 @@ function registerIpcAndShortcuts(): void {
   ipcMain.on('pet:set-always-on-top', (_e, onTop: boolean) => {
     settings.alwaysOnTop = !!onTop;
     saveSettings();
-    if (win && !win.isDestroyed()) win.setAlwaysOnTop(settings.alwaysOnTop, 'floating');
-    if (bubbleWin && !bubbleWin.isDestroyed()) bubbleWin.setAlwaysOnTop(settings.alwaysOnTop, 'floating');
+    if (win && !win.isDestroyed()) win.setAlwaysOnTop(settings.alwaysOnTop, 'floating', 0);
+    if (bubbleWin && !bubbleWin.isDestroyed()) bubbleWin.setAlwaysOnTop(settings.alwaysOnTop, 'floating', 1);
     rebuildTrayMenu();
   });
 
@@ -658,10 +665,12 @@ function registerIpcAndShortcuts(): void {
     'pet:bubble-update',
     (
       _e,
-      st: { visible: boolean; text: string; textCn?: string; tag?: string; isError?: boolean; viewMode?: 'full' | 'bust' },
+      st: { visible: boolean; text: string; textCn?: string; tag?: string; isError?: boolean; viewMode?: 'full' | 'bust'; bgOpacity?: number },
     ) => {
       const text = (st?.text || '').trim();
       const visible = !!st?.visible && text.length > 0;
+      const rawOpacity = typeof st?.bgOpacity === 'number' ? st.bgOpacity : settings.bubbleOpacity;
+      const bgOpacity = Math.max(0.15, Math.min(1, Number.isFinite(rawOpacity) ? rawOpacity : 0.82));
       bubbleState = {
         visible,
         text,
@@ -669,6 +678,7 @@ function registerIpcAndShortcuts(): void {
         tag: st?.tag || 'KURISU',
         isError: !!st?.isError,
         viewMode: st?.viewMode === 'bust' ? 'bust' : 'full',
+        bgOpacity,
       };
       if (!visible || !win || win.isDestroyed() || !win.isVisible()) {
         pendingBubblePayload = null;
@@ -681,6 +691,7 @@ function registerIpcAndShortcuts(): void {
         textCn: bubbleState.textCn,
         tag: bubbleState.tag,
         isError: bubbleState.isError,
+        bgOpacity: bubbleState.bgOpacity,
         seq: ++bubbleSeq,
       };
       if (bubbleReady) {

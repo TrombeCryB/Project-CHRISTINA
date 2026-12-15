@@ -77,6 +77,7 @@ export function App() {
   const [clickThroughLocked, setClickThroughLocked] = useState(false);
   const [muted, setMuted] = useState(false);
   const [volume, setVolume] = useState(0.88);
+  const [bubbleOpacity, setBubbleOpacity] = useState(0.82);
   const [fpsMode, setFpsMode] = useState<60 | 30 | 15>(60);
   const [openAtLogin, setOpenAtLogin] = useState(false);
   const [autoVoiceOnExpr, setAutoVoiceOnExpr] = useState(true);
@@ -496,6 +497,9 @@ export function App() {
         if (typeof saved.clickThroughLocked === 'boolean') setClickThroughLocked(saved.clickThroughLocked);
         if (typeof saved.muted === 'boolean') { setMuted(saved.muted); voice.setMuted(saved.muted); }
         if (typeof saved.volume === 'number') { setVolume(saved.volume); voice.setVolume(saved.volume); }
+        if (typeof saved.bubbleOpacity === 'number' && Number.isFinite(saved.bubbleOpacity)) {
+          setBubbleOpacity(Math.max(0.15, Math.min(1, saved.bubbleOpacity)));
+        }
         if (saved.fpsMode === 60 || saved.fpsMode === 30 || saved.fpsMode === 15) {
           setFpsMode(saved.fpsMode);
           engine.setTargetFps(saved.fpsMode);
@@ -649,7 +653,7 @@ export function App() {
     };
   }, [switchSkin, triggerExpression, triggerMotion, toggleProp, handleSpeak, showTimedBubble]);
 
-  // Sync detached Electron floating speech bubble window (floats ABOVE/BESIDE Kurisu's head — never covers her face!)
+  // Sync detached Electron floating speech bubble window (floats snugly ABOVE/BESIDE Kurisu's head — never covers her face!)
   useEffect(() => {
     const text = bootError || subtitle;
     window.christina?.updateBubble?.({
@@ -659,8 +663,9 @@ export function App() {
       tag: bootError ? 'ERROR' : speakerTag,
       isError: Boolean(bootError),
       viewMode,
+      bgOpacity: bubbleOpacity,
     });
-  }, [subtitle, subtitleCn, speakerTag, bootError, panelOpen, viewMode]);
+  }, [subtitle, subtitleCn, speakerTag, bootError, panelOpen, viewMode, bubbleOpacity]);
 
   // Precision click-through: ignore mouse when pointer is over transparent canvas area
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -843,6 +848,7 @@ export function App() {
       {!window.christina?.updateBubble && (subtitle || bootError) && !panelOpen && (
         <div
           className="speech-bubble"
+          style={{ background: `rgba(16, 17, 24, ${bubbleOpacity.toFixed(2)})` }}
           onClick={() => {
             voiceRef.current?.stop();
             if (bubbleTimerRef.current) {
@@ -1716,6 +1722,34 @@ export function App() {
                       window.christina?.saveSettings({ volume: v });
                     }}
                   />
+                </div>
+                <div className="scale-control-card">
+                  <div className="scale-control-top">
+                    <span>气泡底图不透明度 ({Math.round(bubbleOpacity * 100)}%)</span>
+                    <input
+                      type="range"
+                      min={0.15}
+                      max={1}
+                      step={0.05}
+                      value={bubbleOpacity}
+                      onChange={(e) => {
+                        const a = Math.round(Number(e.target.value) * 100) / 100;
+                        setBubbleOpacity(a);
+                        window.christina?.saveSettings({ bubbleOpacity: a });
+                      }}
+                    />
+                  </div>
+                  <div className="bubble-opacity-preview-track">
+                    <div
+                      className="bubble-opacity-preview-chip"
+                      style={{
+                        background: `rgba(16, 17, 24, ${bubbleOpacity.toFixed(2)})`,
+                        borderColor: `rgba(255, 166, 62, ${Math.min(0.65, 0.24 + bubbleOpacity * 0.36).toFixed(2)})`,
+                      }}
+                    >
+                      气泡底图预览 · な、なにか文句ある？
+                    </div>
+                  </div>
                 </div>
                 <div className="row-control">
                   <span>帧率模式</span>

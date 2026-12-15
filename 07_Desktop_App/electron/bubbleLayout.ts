@@ -18,9 +18,12 @@ export interface BubbleLayoutResult {
 }
 
 /**
- * Computes screen bounds for the detached floating speech bubble window so it NEVER overlaps
- * Makise Kurisu's head or face in either full-body or bust view modes:
- *   1. Preferred: floating cleanly ABOVE Kurisu's head (pointing down).
+ * Computes screen bounds for the detached floating speech bubble window so it sits snugly
+ * right above Makise Kurisu's hair crown without EVER overlapping her head or face:
+ *   Measured from actual Live2D rig framing (1664x2496, yTop=148 on 460x660 stage):
+ *     - full view: hair crown sits at ~19.9% from petBounds.y
+ *     - bust view: hair crown sits at ~24.5% from petBounds.y
+ *   1. Preferred: floating right ABOVE Kurisu's hair crown (~8-12px clearance, pointing down).
  *   2. If near the top edge of the display: flips cleanly to the LEFT of her head (pointing right).
  *   3. If near the top-left corner: flips cleanly to the RIGHT of her head (pointing left).
  *   4. Extreme constrained viewport fallback: bottom of the pet window (below chin/chest, never head).
@@ -33,15 +36,14 @@ export function computeBubbleBounds(
   viewMode: 'full' | 'bust' = 'full',
 ): BubbleLayoutResult {
   const margin = 8;
-  const gap = 6;
+  const gap = 2;
   const w = Math.max(220, Math.min(bubbleWidth, Math.max(220, workArea.width - margin * 2)));
   const h = Math.max(64, Math.min(bubbleHeight, Math.max(80, workArea.height - margin * 2)));
 
-  // Top of Kurisu's head inside the pet window:
-  // bust view frames her head right near the top edge (~2%); full view has ~8% headroom.
+  // Exact measured top of Kurisu's hair crown inside the pet window
   const headTopOffset = viewMode === 'bust'
-    ? Math.round(petBounds.height * 0.02)
-    : Math.round(petBounds.height * 0.08);
+    ? Math.round(petBounds.height * 0.235)
+    : Math.round(petBounds.height * 0.19);
   const headTopY = petBounds.y + headTopOffset;
   const petCenterX = petBounds.x + petBounds.width / 2;
 
@@ -50,7 +52,7 @@ export function computeBubbleBounds(
   const clampY = (rawY: number) =>
     Math.round(Math.max(workArea.y + margin, Math.min(workArea.y + workArea.height - h - margin, rawY)));
 
-  // 1. Preferred: cleanly ABOVE Kurisu's head
+  // 1. Preferred: snugly right ABOVE Kurisu's hair crown
   const topY = headTopY - h - gap;
   if (topY >= workArea.y + margin) {
     const x = clampX(petCenterX - w / 2);
@@ -58,22 +60,24 @@ export function computeBubbleBounds(
     return { x, y: Math.round(topY), width: w, height: h, placement: 'top', tailOffsetPx };
   }
 
-  // 2. Near top edge: place cleanly to the LEFT of the pet window
-  const leftSpace = petBounds.x - workArea.x;
-  if (leftSpace >= w + margin + gap) {
-    const x = Math.round(petBounds.x - w - gap);
-    const y = clampY(headTopY + 8);
-    const tailOffsetPx = Math.round(Math.max(22, Math.min(h - 22, headTopY + 42 - y)));
+  // Horizontal bounds around Kurisu's actual head/hair silhouette (~22%..78% of pet window width)
+  const headLeftX = petBounds.x + Math.round(petBounds.width * 0.20);
+  const headRightX = petBounds.x + Math.round(petBounds.width * 0.80);
+
+  // 2. Near top edge: place snugly to the LEFT of her head
+  if (headLeftX - workArea.x >= w + margin + 6) {
+    const x = Math.round(headLeftX - w - 6);
+    const y = clampY(headTopY + 4);
+    const tailOffsetPx = Math.round(Math.max(22, Math.min(h - 22, headTopY + 38 - y)));
     return { x, y, width: w, height: h, placement: 'left', tailOffsetPx };
   }
 
-  // 3. Near top-left corner: place cleanly to the RIGHT of the pet window
-  const rightStart = petBounds.x + petBounds.width + gap;
-  const rightSpace = workArea.x + workArea.width - rightStart;
-  if (rightSpace >= w + margin) {
+  // 3. Near top-left corner: place snugly to the RIGHT of her head
+  const rightStart = headRightX + 6;
+  if (workArea.x + workArea.width - rightStart >= w + margin) {
     const x = Math.round(rightStart);
-    const y = clampY(headTopY + 8);
-    const tailOffsetPx = Math.round(Math.max(22, Math.min(h - 22, headTopY + 42 - y)));
+    const y = clampY(headTopY + 4);
+    const tailOffsetPx = Math.round(Math.max(22, Math.min(h - 22, headTopY + 38 - y)));
     return { x, y, width: w, height: h, placement: 'right', tailOffsetPx };
   }
 

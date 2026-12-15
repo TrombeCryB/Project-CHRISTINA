@@ -708,6 +708,29 @@ html, body, #root {
   font-size: 10px;
 }
 
+.bubble-opacity-preview-track {
+  margin-top: 6px;
+  padding: 4px;
+  border-radius: 8px;
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.14) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.14) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.14) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.14) 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+  background-color: rgba(120, 128, 150, 0.28);
+}
+
+.bubble-opacity-preview-chip {
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 166, 62, 0.45);
+  font-size: 10.5px;
+  color: #f8f6f2;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+}
+
 /* Graceful layout when user scales the pet window below 340px wide */
 @media (max-width: 340px) {
   .control-panel {
