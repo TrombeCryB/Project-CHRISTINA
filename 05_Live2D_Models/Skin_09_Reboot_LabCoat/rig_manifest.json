@@ -1,6 +1,6 @@
 {
   "skin_id": "Skin_09_Reboot_LabCoat",
-  "built_at": "2026-12-14T15:46:23Z",
+  "built_at": "2026-12-15T10:03:50Z",
   "preset_group": "modern-full",
   "skeleton": {
     "enabled": false,
@@ -539,11 +539,11 @@
     }
   ],
   "moc3_export": {
-    "state": "8de5562c-e091-46c1-a658-3fa9b0470c19:2:2",
-    "revision": "revision-ef06e01a81fba1c35de121c9f05b389d26d5a9fbfaf57154f3b1c32c508733c0",
+    "state": "e9fa0d2d-3483-4bc9-b003-bf2bd808bd6a:2:2",
+    "revision": "revision-8637a902cde0b51e193ddf219741ea50c250376f9ffdf4227addeb4f1bd40779",
     "target": "moc3",
     "compiler": "3.13.2",
-    "directory": "D:\\christina\\05_Live2D_Models\\Skin_09_Reboot_LabCoat",
+    "directory": "/Users/trombe/kurisudesktoppet/Project_CHRISTINA/05_Live2D_Models/Skin_09_Reboot_LabCoat",
     "files": [
       "layout.moc3",
       "layout.cdi3.json",
@@ -910,11 +910,11 @@
     ]
   },
   "cmo3_export": {
-    "state": "8de5562c-e091-46c1-a658-3fa9b0470c19:2:2",
-    "revision": "revision-ef06e01a81fba1c35de121c9f05b389d26d5a9fbfaf57154f3b1c32c508733c0",
+    "state": "e9fa0d2d-3483-4bc9-b003-bf2bd808bd6a:2:2",
+    "revision": "revision-8637a902cde0b51e193ddf219741ea50c250376f9ffdf4227addeb4f1bd40779",
     "target": "cmo3",
     "compiler": "3.13.2",
-    "directory": "D:\\christina\\05_Live2D_Models\\Skin_09_Reboot_LabCoat",
+    "directory": "/Users/trombe/kurisudesktoppet/Project_CHRISTINA/05_Live2D_Models/Skin_09_Reboot_LabCoat",
     "files": [
       "layout.cmo3"
     ],
@@ -1126,11 +1126,11 @@
     ]
   },
   "p2lrt_export": {
-    "state": "8de5562c-e091-46c1-a658-3fa9b0470c19:2:2",
-    "revision": "revision-ef06e01a81fba1c35de121c9f05b389d26d5a9fbfaf57154f3b1c32c508733c0",
+    "state": "e9fa0d2d-3483-4bc9-b003-bf2bd808bd6a:2:2",
+    "revision": "revision-8637a902cde0b51e193ddf219741ea50c250376f9ffdf4227addeb4f1bd40779",
     "target": "p2lrt",
     "compiler": "3.13.2",
-    "directory": "D:\\christina\\06_Runtime_Models\\Skin_09_Reboot_LabCoat",
+    "directory": "/Users/trombe/kurisudesktoppet/Project_CHRISTINA/06_Runtime_Models/Skin_09_Reboot_LabCoat",
     "files": [
       "layout.p2lrt"
     ],
