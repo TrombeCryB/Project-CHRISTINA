@@ -10,6 +10,7 @@ import { execFile, spawn, type ChildProcess } from 'node:child_process';
 import { desktopCapturer, powerMonitor } from 'electron';
 import type { LoadedVoiceBankEntry } from './customVoicePack';
 import { inferContextTags, selectCandidateVoices } from './voiceBankSelector';
+import { parseMacMemoryPressureUsedPct, parseMacVmStatUsedPct } from './memoryTelemetry';
 export { inferContextTags, selectCandidateVoices };
 
 export interface AiModelProfile {
@@ -148,16 +149,33 @@ export class AiBrainManager {
   private ttsProc: ChildProcess | null = null;
   private llamaPort = 8081;
   private recentVoiceIds: string[] = [];
+  private recentReplies: string[] = [];
+
+  private async measureMemoryUsedPct(totalMem: number): Promise<number> {
+    if (process.platform === 'darwin') {
+      const mpOut = await execReadOnly('memory_pressure', ['-Q'], 1800);
+      const mpPct = parseMacMemoryPressureUsedPct(mpOut);
+      if (mpPct !== null) return mpPct;
+
+      const vmOut = await execReadOnly('vm_stat', [], 1800);
+      const vmPct = parseMacVmStatUsedPct(vmOut, totalMem);
+      if (vmPct !== null) return vmPct;
+    }
+    const freeMem = os.freemem();
+    return Math.max(0, Math.min(100, Math.round(((totalMem - freeMem) / Math.max(1, totalMem)) * 100)));
+  }
 
   async collectTelemetry(): Promise<SystemTelemetrySnapshot> {
     const totalMem = os.totalmem();
-    const freeMem = os.freemem();
     const cpus = os.cpus();
     let idleSeconds = 0;
     try {
       idleSeconds = powerMonitor.getSystemIdleTime();
     } catch {}
-    const activeApp = await detectActiveAppName();
+    const [activeApp, memoryUsedPct] = await Promise.all([
+      detectActiveAppName(),
+      this.measureMemoryUsedPct(totalMem),
+    ]);
     return {
       platform: process.platform,
       arch: process.arch,
@@ -165,7 +183,7 @@ export class AiBrainManager {
       idleSeconds,
       cpuCount: cpus.length,
       cpuModel: cpus[0]?.model || 'unknown',
-      memoryUsedPct: Math.round(((totalMem - freeMem) / Math.max(1, totalMem)) * 100),
+      memoryUsedPct,
       totalMemoryGb: Math.round((totalMem / 1024 ** 3) * 10) / 10,
       activeApp: activeApp.slice(0, 120),
     };
@@ -367,15 +385,24 @@ ${candidates
 
     const contextLines: string[] = [];
     if (telemetry) {
+      const memTag =
+        telemetry.memoryUsedPct >= 85
+          ? `HIGH (${telemetry.memoryUsedPct}% of ${telemetry.totalMemoryGb}GB)`
+          : `normal (${telemetry.memoryUsedPct}% of ${telemetry.totalMemoryGb}GB)`;
       contextLines.push(
-        `[Authorized PC Status] OS=${telemetry.platform}/${telemetry.arch}, LocalHour=${telemetry.localHour}:00, ActiveWindow="${telemetry.activeApp || 'unknown'}", RAM=${telemetry.memoryUsedPct}% of ${telemetry.totalMemoryGb}GB, Idle=${telemetry.idleSeconds}s`,
+        `[Authorized PC Status] OS=${telemetry.platform}/${telemetry.arch}, LocalHour=${telemetry.localHour}:00, ActiveWindow="${telemetry.activeApp || 'unknown'}", MemoryPressure=${memTag}, Idle=${telemetry.idleSeconds}s`,
+      );
+    }
+    if (this.recentReplies.length > 0 && !opts.userMessage) {
+      contextLines.push(
+        `[Avoid repeating these recent remarks] ${this.recentReplies.map((r) => `"${r}"`).join(' / ')}`,
       );
     }
     if (opts.userMessage) {
       contextLines.push(`[User says] ${opts.userMessage}`);
     } else if (screenDataUrl || telemetry) {
       contextLines.push(
-        '[Task] Observe what the user is currently doing on their computer and react briefly in character as Makise Kurisu (give helpful, teasing, or caring feedback).',
+        '[Task] Observe what is actually visible on the user\'s screen (code, webpage, document, chat, video, design, or activity) and react briefly in character as Makise Kurisu with varied, natural banter (curiosity, witty teasing, science/tech insight, or gentle care). Do NOT comment on RAM/CPU/memory stats unless MemoryPressure is explicitly HIGH (>=85%), and do not repeat recent topics.',
       );
     } else {
       contextLines.push('[Task] Greet the user briefly as Makise Kurisu.');
@@ -489,6 +516,9 @@ ${candidates
       ? (matchedVoice.subtitleCn || parsed.replyCn || '')
       : (parsed.replyCn || (parsed.replyJp ? '' : rawContent.slice(0, 160)));
     const fallbackVoiceTag = parsed.fallbackVoiceTag || matchedVoice?.situations?.[0] || 'curious';
+    if (replyJp) {
+      this.recentReplies = [replyJp.slice(0, 60), ...this.recentReplies.filter((x) => x !== replyJp.slice(0, 60))].slice(0, 4);
+    }
 
     // 3-Tier Speech Synthesis with guaranteed offline 2009 / exact voice-bank playback!
     let ttsUsed: AiCompanionReply['ttsUsed'] = 'offline_2009';
