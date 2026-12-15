@@ -731,6 +731,90 @@ html, body, #root {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
 }
 
+/* AI Dialogue History & Reusable TTS Corpus Manager */
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.history-item {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(14, 16, 24, 0.72);
+}
+
+.history-item.starred {
+  border-color: rgba(255, 166, 62, 0.52);
+  background: rgba(255, 159, 56, 0.08);
+}
+
+.history-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.history-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 9.5px;
+  color: var(--text-muted);
+}
+
+.history-hit {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(255, 159, 56, 0.2);
+  color: var(--nixie);
+  font-weight: 700;
+}
+
+.history-actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.hist-icon-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.hist-icon-btn:hover {
+  border-color: var(--nixie);
+  color: #fff;
+}
+
+.hist-icon-btn.on {
+  color: #facc15;
+  border-color: rgba(250, 204, 21, 0.55);
+  background: rgba(250, 204, 21, 0.14);
+}
+
+.history-edit-box {
+  margin-top: 4px;
+}
+
 /* Graceful layout when user scales the pet window below 340px wide */
 @media (max-width: 340px) {
   .control-panel {

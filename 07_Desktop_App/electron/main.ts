@@ -5,13 +5,15 @@
  * and optional live Colab Qwen3-TTS Gradio bridge.
  */
 
-import { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, screen, nativeImage, dialog } from 'electron';
+import { app, BrowserWindow, Tray, Menu, globalShortcut, ipcMain, screen, nativeImage, dialog, shell } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
 import { execFile } from 'node:child_process';
 import { LocalAgentApiServer } from './apiServer';
 import { AiBrainManager, DEFAULT_AI_BRAIN_CONFIG, type AiBrainConfig } from './aiBrain';
 import { computeBubbleBounds } from './bubbleLayout';
+import { DialogueHistoryStore, type DialogueSource } from './dialogueHistory';
+import { CustomVoicePackLoader, loadBuiltInVoiceBank, type LoadedVoiceBankEntry } from './customVoicePack';
 
 interface PersistedSettings {
   x?: number;
@@ -83,6 +85,32 @@ let pendingBubblePayload: { text: string; textCn: string; tag: string; isError: 
 let tray: Tray | null = null;
 let apiServer: LocalAgentApiServer | null = null;
 const aiBrain = new AiBrainManager();
+let historyStore: DialogueHistoryStore | null = null;
+const customVoicePack = new CustomVoicePackLoader();
+let builtInVoiceBankCache: LoadedVoiceBankEntry[] | null = null;
+
+function getHistoryStore(): DialogueHistoryStore {
+  if (!historyStore) {
+    historyStore = new DialogueHistoryStore(path.join(app.getPath('userData'), 'ai-dialogue-history.jsonl'));
+  }
+  return historyStore;
+}
+
+function getMergedVoiceBank(): LoadedVoiceBankEntry[] {
+  if (!builtInVoiceBankCache) {
+    builtInVoiceBankCache = loadBuiltInVoiceBank(path.resolve(__dirname, '..'));
+  }
+  const customEntries: LoadedVoiceBankEntry[] = customVoicePack.getEntries().map((v) => ({
+    id: v.id,
+    source: 'custom_pack',
+    expression: v.expression,
+    situations: v.situations,
+    subtitle: v.subtitle,
+    subtitleCn: v.subtitleCn,
+    duration: v.duration,
+  }));
+  return [...customEntries, ...builtInVoiceBankCache];
+}
 let cursorTimer: NodeJS.Timeout | null = null;
 let saveMoveTimer: NodeJS.Timeout | null = null;
 let currentWinW = BASE_W;
@@ -791,17 +819,112 @@ function registerIpcAndShortcuts(): void {
     'pet:ai-chat',
     async (
       _e,
-      req: { userMessage?: string; requestScreen?: boolean; requestTelemetry?: boolean; cfgOverride?: Partial<AiBrainConfig> },
+      req: {
+        userMessage?: string;
+        requestScreen?: boolean;
+        requestTelemetry?: boolean;
+        source?: DialogueSource;
+        cfgOverride?: Partial<AiBrainConfig>;
+      },
     ) => {
       const cfg = { ...settings.aiBrain, ...(req?.cfgOverride || {}) };
-      return aiBrain.runCompanionTurn(cfg, {
+      const res = await aiBrain.runCompanionTurn(cfg, {
         userMessage: req?.userMessage,
         requestScreen: req?.requestScreen,
         requestTelemetry: req?.requestTelemetry,
+        voiceBank: getMergedVoiceBank(),
         colabTtsFn: (txt) => callColabGradioTts(settings.colabGradioUrl, txt, 'kurisu', 'Japanese'),
       });
+      if (res.ok && res.replyJp) {
+        const inferredSource: DialogueSource =
+          req?.source || (req?.userMessage ? 'chat' : 'manual_observe');
+        getHistoryStore().record({
+          source: inferredSource,
+          replyJp: res.replyJp,
+          replyCn: res.replyCn,
+          expression: res.expression,
+          motion: res.motion,
+          fallbackVoiceTag: res.fallbackVoiceTag,
+          activeApp: res.telemetry?.activeApp,
+          localHour: res.telemetry?.localHour,
+          usedScreenVision: res.usedScreenVision,
+          modelName: cfg.modelName,
+          selectedVoiceId: res.selectedVoiceId,
+          voiced: Boolean(res.voiceMatchedExact || res.audioBase64),
+        });
+      }
+      return res;
     },
   );
+
+  // Dialogue History & TTS Corpus Export + Custom Synthesized Voice Pack IPC
+  ipcMain.handle('pet:history-list', (_e, limit?: number) => {
+    const store = getHistoryStore();
+    return {
+      entries: store.list(limit ?? 200),
+      stats: store.getStats(),
+      filePath: store.getFilePath(),
+    };
+  });
+  ipcMain.handle('pet:history-toggle-star', (_e, id: string) => {
+    const store = getHistoryStore();
+    return { entry: store.toggleStar(id), stats: store.getStats() };
+  });
+  ipcMain.handle('pet:history-update-text', (_e, req: { id: string; replyJp: string; replyCn: string }) => {
+    const store = getHistoryStore();
+    return { entry: store.updateText(req.id, req.replyJp, req.replyCn), stats: store.getStats() };
+  });
+  ipcMain.handle('pet:history-delete', (_e, id: string) => {
+    const store = getHistoryStore();
+    return { ok: store.deleteEntry(id), stats: store.getStats() };
+  });
+  ipcMain.handle('pet:history-clear', (_e, keepStarred = true) => {
+    const store = getHistoryStore();
+    return { removed: store.clear(keepStarred), stats: store.getStats() };
+  });
+  ipcMain.handle('pet:history-open-folder', () => {
+    const p = getHistoryStore().getFilePath();
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    if (fs.existsSync(p)) {
+      shell.showItemInFolder(p);
+    } else {
+      shell.openPath(path.dirname(p));
+    }
+    return { ok: true, filePath: p };
+  });
+  ipcMain.handle('pet:history-export-tts', async (_e, opts?: { onlyStarred?: boolean; excludeAlreadyVoiced?: boolean }) => {
+    const payload = getHistoryStore().buildTtsExportPayload(opts);
+    if (payload.count === 0) {
+      return { ok: false, count: 0, error: opts?.onlyStarred ? '暂无已收藏的待配音台词，请先点击 ⭐ 收藏几条' : '暂无可导出的未配音台词' };
+    }
+    const defaultName = `christina_tts_corpus_${new Date().toISOString().slice(0, 10)}.json`;
+    const saveOpts: Electron.SaveDialogOptions = {
+      title: '导出待配音红莉栖台词清单 (用于 Colab / 本地 Qwen3-TTS 批量合成)',
+      defaultPath: path.join(app.getPath('desktop'), defaultName),
+      filters: [{ name: 'JSON Corpus', extensions: ['json'] }],
+    };
+    const res = win && !win.isDestroyed()
+      ? await dialog.showSaveDialog(win, saveOpts)
+      : await dialog.showSaveDialog(saveOpts);
+    if (res.canceled || !res.filePath) {
+      return { ok: false, canceled: true, count: 0 };
+    }
+    fs.writeFileSync(res.filePath, JSON.stringify(payload, null, 2), 'utf-8');
+    return { ok: true, count: payload.count, filePath: res.filePath };
+  });
+
+  ipcMain.handle('pet:load-custom-voice-pack', (_e, dir?: string) => {
+    const targetDir = typeof dir === 'string' ? dir : (settings.aiBrain.customVoicePackDir || '');
+    const res = customVoicePack.loadFromDirectory(targetDir);
+    if (typeof dir === 'string') {
+      settings.aiBrain = { ...settings.aiBrain, customVoicePackDir: targetDir };
+      saveSettings();
+    }
+    return { ...res, packDir: customVoicePack.getPackDir() };
+  });
+  ipcMain.handle('pet:read-custom-voice-audio', (_e, voiceId: string) => {
+    return customVoicePack.readAudioBase64(voiceId);
+  });
 
   // Global shortcuts (Section 16)
   globalShortcut.register('CommandOrControl+Shift+H', () => {
@@ -897,6 +1020,9 @@ app.whenReady().then(async () => {
   registerIpcAndShortcuts();
   await startApiServer();
   createMainWindow();
+  if (settings.aiBrain.customVoicePackDir) {
+    customVoicePack.loadFromDirectory(settings.aiBrain.customVoicePackDir);
+  }
   try {
     tray = new Tray(createTrayIcon());
     tray.setToolTip('Project CHRISTINA — 牧瀬紅莉栖 Live2D 桌宠');

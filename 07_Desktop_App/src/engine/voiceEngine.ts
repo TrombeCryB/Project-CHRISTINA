@@ -11,7 +11,7 @@ export interface VoiceEntry {
   expression: string;
   speaker: 'kurisu' | 'amadeus' | 'phone';
   language: string;
-  source?: '2009_original' | 'ai_tts';
+  source?: '2009_original' | 'ai_tts' | 'custom_pack';
   sourceTag?: string;
   gameVoiceId?: string;
   situations?: string[];
@@ -44,6 +44,8 @@ export interface LipSyncSample {
 
 export class VoiceEngine {
   private manifest: VoiceManifest | null = null;
+  private customVoices: VoiceEntry[] = [];
+  private customAudioLoader?: (voiceId: string) => Promise<{ ok: boolean; audioBase64?: string; mimeType?: string }>;
   private voiceMap = new Map<string, VoiceEntry>();
   private expressionVoicesMap = new Map<string, VoiceEntry[]>();
   private lastPlayedByKey = new Map<string, string>();
@@ -70,23 +72,37 @@ export class VoiceEngine {
     this.onStateChange = onStateChange;
   }
 
+  private rebuildVoiceIndex(): void {
+    this.voiceMap.clear();
+    this.expressionVoicesMap.clear();
+    const all = [...this.customVoices, ...(this.manifest?.voices ?? [])];
+    for (const v of all) {
+      this.voiceMap.set(v.id, v);
+      // Group custom synthesized, official 2009, & expression clips per expression
+      if (v.source === 'custom_pack' || v.source === '2009_original' || v.category === 'expression') {
+        const list = this.expressionVoicesMap.get(v.expression) ?? [];
+        list.push(v);
+        this.expressionVoicesMap.set(v.expression, list);
+      }
+    }
+  }
+
+  registerCustomVoices(
+    entries: VoiceEntry[],
+    audioLoader: (voiceId: string) => Promise<{ ok: boolean; audioBase64?: string; mimeType?: string }>,
+  ): void {
+    this.customVoices = entries.map((e) => ({ ...e, source: 'custom_pack' }));
+    this.customAudioLoader = audioLoader;
+    this.rebuildVoiceIndex();
+  }
+
   async loadManifest(url = './voices/voices_manifest.json'): Promise<VoiceManifest | null> {
     try {
       const res = await fetch(url);
       if (!res.ok) return null;
       const data = (await res.json()) as VoiceManifest;
       this.manifest = data;
-      this.voiceMap.clear();
-      this.expressionVoicesMap.clear();
-      for (const v of data.voices) {
-        this.voiceMap.set(v.id, v);
-        // Group all official 2009 & expression clips per expression so clicking rotates naturally!
-        if (v.source === '2009_original' || v.category === 'expression') {
-          const list = this.expressionVoicesMap.get(v.expression) ?? [];
-          list.push(v);
-          this.expressionVoicesMap.set(v.expression, list);
-        }
-      }
+      this.rebuildVoiceIndex();
       return data;
     } catch {
       return null;
@@ -94,7 +110,7 @@ export class VoiceEngine {
   }
 
   getVoices(): VoiceEntry[] {
-    return this.manifest?.voices ?? [];
+    return [...this.customVoices, ...(this.manifest?.voices ?? [])];
   }
 
   getGradioEndpoint(): string {
@@ -173,6 +189,22 @@ export class VoiceEngine {
   async playVoiceId(voiceId: string, customSubtitle?: string, customSubtitleCn?: string, customSpeaker?: string): Promise<boolean> {
     const entry = this.voiceMap.get(voiceId);
     if (!entry) return false;
+    if (entry.source === 'custom_pack' && this.customAudioLoader) {
+      const loaded = await this.customAudioLoader(entry.id).catch(() => null);
+      if (loaded?.ok && loaded.audioBase64) {
+        const dataUrl = loaded.audioBase64.startsWith('data:')
+          ? loaded.audioBase64
+          : `data:${loaded.mimeType || 'audio/wav'};base64,${loaded.audioBase64}`;
+        return this.playAudioUrl(
+          dataUrl,
+          customSubtitle || entry.subtitle,
+          entry,
+          customSubtitleCn ?? entry.subtitleCn ?? '',
+          customSpeaker ?? entry.speaker,
+        );
+      }
+      return false;
+    }
     return this.playAudioUrl(
       `./voices/${entry.file}`,
       customSubtitle || entry.subtitle,
@@ -193,7 +225,7 @@ export class VoiceEngine {
   }
 
   async playBySituation(situationTag: string, fallbackExpression?: string, customSubtitleJp?: string, customSubtitleCn?: string): Promise<VoiceEntry | null> {
-    const all = this.getVoices().filter((v) => v.source === '2009_original');
+    const all = this.getVoices().filter((v) => v.source === 'custom_pack' || v.source === '2009_original');
     const bySit = all.filter((v) => Array.isArray(v.situations) && v.situations.includes(situationTag));
     const byExpr = fallbackExpression ? all.filter((v) => v.expression === fallbackExpression) : [];
     const list = bySit.length > 0 ? bySit : (byExpr.length > 0 ? byExpr : all);
@@ -203,12 +235,12 @@ export class VoiceEngine {
     const pool = list.length > 1 ? list.filter((v) => v.id !== prevId) : list;
     const chosen = pool[Math.floor(Math.random() * pool.length)] ?? list[0];
     this.lastPlayedByKey.set(key, chosen.id);
-    const displayEntry: VoiceEntry = {
-      ...chosen,
-      subtitle: customSubtitleJp || chosen.subtitle,
-      subtitleCn: customSubtitleCn ?? chosen.subtitleCn,
-    };
-    await this.playAudioUrl(`./voices/${chosen.file}`, displayEntry.subtitle, displayEntry);
+    await this.playVoiceId(
+      chosen.id,
+      customSubtitleJp || chosen.subtitle,
+      customSubtitleCn ?? chosen.subtitleCn ?? '',
+      chosen.speaker,
+    );
     return chosen;
   }
 

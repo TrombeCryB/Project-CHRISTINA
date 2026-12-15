@@ -8,6 +8,9 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { execFile, spawn, type ChildProcess } from 'node:child_process';
 import { desktopCapturer, powerMonitor } from 'electron';
+import type { LoadedVoiceBankEntry } from './customVoicePack';
+import { inferContextTags, selectCandidateVoices } from './voiceBankSelector';
+export { inferContextTags, selectCandidateVoices };
 
 export interface AiModelProfile {
   id: string;
@@ -37,6 +40,8 @@ export interface AiBrainConfig {
   localTtsWeightDir: string;
   localTtsEndpoint: string;
   localTtsGptSovitsUrl: string;
+  voiceSelectionMode?: 'prefer_voiced' | 'free_create';
+  customVoicePackDir?: string;
   activeProfileId?: string;
   profiles?: AiModelProfile[];
 }
@@ -57,6 +62,8 @@ export const DEFAULT_AI_BRAIN_CONFIG: AiBrainConfig = {
   localTtsWeightDir: '',
   localTtsEndpoint: 'http://127.0.0.1:38275',
   localTtsGptSovitsUrl: '',
+  voiceSelectionMode: 'prefer_voiced',
+  customVoicePackDir: '',
 };
 
 export interface SystemTelemetrySnapshot {
@@ -79,6 +86,8 @@ export interface AiCompanionReply {
   replyCn: string;
   fallbackVoiceTag: string;
   ttsUsed: 'offline_2009' | 'local_kurisu_weights' | 'colab_gradio';
+  selectedVoiceId?: string;
+  voiceMatchedExact?: boolean;
   audioBase64?: string;
   mimeType?: string;
   telemetry?: SystemTelemetrySnapshot;
@@ -138,6 +147,7 @@ export class AiBrainManager {
   private llamaProc: ChildProcess | null = null;
   private ttsProc: ChildProcess | null = null;
   private llamaPort = 8081;
+  private recentVoiceIds: string[] = [];
 
   async collectTelemetry(): Promise<SystemTelemetrySnapshot> {
     const totalMem = os.totalmem();
@@ -313,6 +323,7 @@ export class AiBrainManager {
       userMessage?: string;
       requestScreen?: boolean;
       requestTelemetry?: boolean;
+      voiceBank?: LoadedVoiceBankEntry[];
       colabTtsFn?: (text: string) => Promise<{ ok: boolean; audioBase64?: string; mimeType?: string }>;
     },
   ): Promise<AiCompanionReply> {
@@ -327,6 +338,32 @@ export class AiBrainManager {
     ).trim().replace(/\/+$/, '');
     const baseUrl = rawBase.replace(/\/chat\/completions$/i, '');
     const model = cfg.providerMode === 'local_gguf' ? (cfg.modelName || 'local-gguf') : cfg.modelName;
+
+    const voiceMode = cfg.voiceSelectionMode === 'free_create' ? 'free_create' : 'prefer_voiced';
+    const candidates =
+      voiceMode === 'prefer_voiced' && Array.isArray(opts.voiceBank) && opts.voiceBank.length > 0
+        ? selectCandidateVoices(opts.voiceBank, telemetry, this.recentVoiceIds, 24)
+        : [];
+    const candidateMap = new Map(candidates.map((c) => [c.id, c]));
+
+    const systemPrompt =
+      candidates.length > 0
+        ? `${KURISU_SYSTEM_PROMPT}
+
+[Voiced Line Bank Mode — Audio-Text Exact Sync]
+You have a curated bank of pre-voiced Makise Kurisu lines below (items tagged [CUSTOM] are the user's own synthesized Kurisu lines).
+- For routine screen observations / PC status reactions, STRONGLY PREFER selecting the best-fitting line from the bank: set "selectedVoiceId" to its exact id and copy its exact "replyJp" & "replyCn" so the spoken voice matches the text 100% word-for-word!
+- ONLY set "selectedVoiceId": null and invent a brand-new natural line when the user asks a specific question OR something uniquely specific on screen does not fit any candidate well (new lines will be saved for future voice synthesis).
+Include the optional key "selectedVoiceId": "<id>" or null in your JSON.
+
+Candidate Voiced Lines:
+${candidates
+  .map(
+    (c) =>
+      `- id="${c.id}" ${c.source === 'custom_pack' ? '[CUSTOM] ' : ''}[${c.expression}/${c.situations.join(',') || 'daily'}] JP: ${c.subtitle}${c.subtitleCn ? ` | CN: ${c.subtitleCn}` : ''}`,
+  )
+  .join('\n')}`
+        : KURISU_SYSTEM_PROMPT;
 
     const contextLines: string[] = [];
     if (telemetry) {
@@ -367,7 +404,7 @@ export class AiBrainManager {
           temperature: 0.7,
           max_tokens: 1536,
           messages: [
-            { role: 'system', content: KURISU_SYSTEM_PROMPT },
+            { role: 'system', content: systemPrompt },
             { role: 'user', content: userContent },
           ],
         }),
@@ -435,30 +472,45 @@ export class AiBrainManager {
       } catch {}
     }
 
-    const expression = VALID_EXPRESSIONS.includes(parsed.expression) ? parsed.expression : 'Smile';
-    const motion = VALID_MOTIONS.includes(parsed.motion) ? parsed.motion : 'idle';
-    const replyJp = parsed.replyJp || rawContent.slice(0, 160) || '……なるほど、そういうことね。';
-    const replyCn = parsed.replyCn || (parsed.replyJp ? '' : rawContent.slice(0, 160));
-    const fallbackVoiceTag = parsed.fallbackVoiceTag || 'curious';
+    const rawSelectedId = typeof parsed.selectedVoiceId === 'string' ? parsed.selectedVoiceId.trim() : '';
+    const matchedVoice = rawSelectedId ? candidateMap.get(rawSelectedId) : undefined;
+    if (matchedVoice) {
+      this.recentVoiceIds = [matchedVoice.id, ...this.recentVoiceIds.filter((x) => x !== matchedVoice.id)].slice(0, 10);
+    }
 
-    // 3-Tier Speech Synthesis with guaranteed offline 2009 original fallback!
+    const expression = VALID_EXPRESSIONS.includes(parsed.expression)
+      ? parsed.expression
+      : (matchedVoice && VALID_EXPRESSIONS.includes(matchedVoice.expression) ? matchedVoice.expression : 'Smile');
+    const motion = VALID_MOTIONS.includes(parsed.motion) ? parsed.motion : 'idle';
+    const replyJp = matchedVoice
+      ? matchedVoice.subtitle
+      : (parsed.replyJp || rawContent.slice(0, 160) || '……なるほど、そういうことね。');
+    const replyCn = matchedVoice
+      ? (matchedVoice.subtitleCn || parsed.replyCn || '')
+      : (parsed.replyCn || (parsed.replyJp ? '' : rawContent.slice(0, 160)));
+    const fallbackVoiceTag = parsed.fallbackVoiceTag || matchedVoice?.situations?.[0] || 'curious';
+
+    // 3-Tier Speech Synthesis with guaranteed offline 2009 / exact voice-bank playback!
     let ttsUsed: AiCompanionReply['ttsUsed'] = 'offline_2009';
     let audioBase64: string | undefined;
     let mimeType: string | undefined;
 
-    if (cfg.ttsMode === 'local_kurisu_weights' && cfg.localTtsEndpoint) {
-      const r = await this.tryLocalTts(cfg.localTtsEndpoint, replyJp);
-      if (r.ok && r.audioBase64) {
-        ttsUsed = 'local_kurisu_weights';
-        audioBase64 = r.audioBase64;
-        mimeType = r.mimeType;
-      }
-    } else if (cfg.ttsMode === 'colab_gradio' && opts.colabTtsFn) {
-      const r = await opts.colabTtsFn(replyJp);
-      if (r.ok && r.audioBase64) {
-        ttsUsed = 'colab_gradio';
-        audioBase64 = r.audioBase64;
-        mimeType = r.mimeType;
+    // Skip slow runtime TTS when we already have an exact pre-voiced match from the voice bank!
+    if (!matchedVoice) {
+      if (cfg.ttsMode === 'local_kurisu_weights' && cfg.localTtsEndpoint) {
+        const r = await this.tryLocalTts(cfg.localTtsEndpoint, replyJp);
+        if (r.ok && r.audioBase64) {
+          ttsUsed = 'local_kurisu_weights';
+          audioBase64 = r.audioBase64;
+          mimeType = r.mimeType;
+        }
+      } else if (cfg.ttsMode === 'colab_gradio' && opts.colabTtsFn) {
+        const r = await opts.colabTtsFn(replyJp);
+        if (r.ok && r.audioBase64) {
+          ttsUsed = 'colab_gradio';
+          audioBase64 = r.audioBase64;
+          mimeType = r.mimeType;
+        }
       }
     }
 
@@ -470,6 +522,8 @@ export class AiBrainManager {
       replyCn,
       fallbackVoiceTag,
       ttsUsed,
+      selectedVoiceId: matchedVoice?.id,
+      voiceMatchedExact: !!matchedVoice,
       audioBase64,
       mimeType,
       telemetry,

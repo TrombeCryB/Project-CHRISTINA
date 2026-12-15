@@ -26,6 +26,8 @@ export interface AiBrainUiConfig {
   localTtsWeightDir: string;
   localTtsEndpoint: string;
   localTtsGptSovitsUrl: string;
+  voiceSelectionMode: 'prefer_voiced' | 'free_create';
+  customVoicePackDir: string;
   activeProfileId: string;
   profiles: AiModelProfile[];
 }
@@ -151,6 +153,8 @@ export const DEFAULT_AI_UI_CFG: AiBrainUiConfig = {
   localTtsWeightDir: '',
   localTtsEndpoint: 'http://127.0.0.1:38275',
   localTtsGptSovitsUrl: '',
+  voiceSelectionMode: 'prefer_voiced',
+  customVoicePackDir: '',
   activeProfileId: DEFAULT_PROFILE.id,
   profiles: [{ ...DEFAULT_PROFILE }],
 };

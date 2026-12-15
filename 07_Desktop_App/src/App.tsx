@@ -96,6 +96,13 @@ export function App() {
     localTtsRunning: false,
   });
   const [telemetryPreview, setTelemetryPreview] = useState<string>('');
+  const [dialogueHistory, setDialogueHistory] = useState<any[]>([]);
+  const [historyStats, setHistoryStats] = useState({ total: 0, starred: 0, unvoiced: 0, observeCount: 0 });
+  const [historyFilter, setHistoryFilter] = useState<'all' | 'observe' | 'starred' | 'unvoiced'>('all');
+  const [editingHistoryId, setEditingHistoryId] = useState<string>('');
+  const [editJpDraft, setEditJpDraft] = useState('');
+  const [editCnDraft, setEditCnDraft] = useState('');
+  const [customVoiceCount, setCustomVoiceCount] = useState(0);
 
   // Expression blending & voice library filter state
   const [secondaryExpr, setSecondaryExpr] = useState<ExpressionName | ''>('');
@@ -220,6 +227,27 @@ export function App() {
     if (rt) setAiRuntime(rt);
   }, []);
 
+  const refreshDialogueHistory = useCallback(async () => {
+    const res = await window.christina?.listDialogueHistory?.(200).catch(() => null);
+    if (res) {
+      setDialogueHistory(res.entries || []);
+      if (res.stats) setHistoryStats(res.stats);
+    }
+  }, []);
+
+  const syncCustomVoicePack = useCallback(async (dir?: string) => {
+    if (!window.christina?.loadCustomVoicePack) return null;
+    const res = await window.christina.loadCustomVoicePack(dir).catch(() => null);
+    if (res?.ok && Array.isArray(res.entries) && voiceRef.current) {
+      voiceRef.current.registerCustomVoices(res.entries as VoiceEntry[], (vid) =>
+        window.christina!.readCustomVoiceAudio(vid),
+      );
+      setCustomVoiceCount(res.entries.length);
+      setVoices(voiceRef.current.getVoices());
+    }
+    return res;
+  }, []);
+
   const handleAiInteract = useCallback(
     async (userMessage?: string, silentObserve = false) => {
       if (aiBusy || !window.christina?.runAiChat) return;
@@ -236,6 +264,7 @@ export function App() {
           userMessage: trimmed || undefined,
           requestScreen: cfg.allowScreenVision,
           requestTelemetry: cfg.allowSystemTelemetry,
+          source: trimmed ? 'chat' : (silentObserve ? 'auto_observe' : 'manual_observe'),
           cfgOverride: cfg as unknown as Record<string, unknown>,
         });
         if (!res?.ok) {
@@ -264,6 +293,23 @@ export function App() {
             res.replyCn || '',
             res.ttsUsed === 'local_kurisu_weights' ? 'KURISU AI' : 'AMADEUS',
           );
+        } else if (res.selectedVoiceId && res.voiceMatchedExact) {
+          const exactPlayed = await voiceRef.current?.playVoiceId(
+            res.selectedVoiceId,
+            res.replyJp || '',
+            res.replyCn || '',
+          );
+          if (!exactPlayed) {
+            const played = await voiceRef.current?.playBySituation(
+              res.fallbackVoiceTag || 'curious',
+              expr,
+              res.replyJp || '',
+              res.replyCn || '',
+            );
+            if (!played) {
+              showTimedBubble(res.replyJp || res.replyCn || '……', 'AMADEUS', 6000, res.replyCn || '');
+            }
+          }
         } else {
           const played = await voiceRef.current?.playBySituation(
             res.fallbackVoiceTag || 'curious',
@@ -275,23 +321,25 @@ export function App() {
             showTimedBubble(res.replyJp || res.replyCn || '……', 'AMADEUS', 6000, res.replyCn || '');
           }
         }
-        const modeTag =
-          res.ttsUsed === 'local_kurisu_weights'
+        const modeTag = res.voiceMatchedExact
+          ? `音字一致原声 (${res.selectedVoiceId})`
+          : res.ttsUsed === 'local_kurisu_weights'
             ? '本地红莉栖AI语音'
             : res.ttsUsed === 'colab_gradio'
               ? 'Colab实时语音'
-              : '2009原版离线情景匹配';
+              : '新台词(已记入语料) · 情景原声';
         setAiStatusMsg(
           `已回复 [${expr}] · 语音: ${modeTag}${res.usedScreenVision ? ' · 含屏幕视觉' : ''}`,
         );
         if (trimmed) setAiChatInput('');
+        refreshDialogueHistory();
       } catch (e: any) {
         setAiStatusMsg(`调用异常：${e?.message || String(e)}`);
       } finally {
         setAiBusy(false);
       }
     },
-    [aiBusy, showTimedBubble],
+    [aiBusy, showTimedBubble, refreshDialogueHistory],
   );
 
   // Automatic periodic observer loop (ONLY runs when user explicitly enables auto-observe + grants screen/telemetry permission)
@@ -313,8 +361,9 @@ export function App() {
   useEffect(() => {
     if (panelOpen && activeTab === 'agent') {
       refreshAiRuntime();
+      refreshDialogueHistory();
     }
-  }, [panelOpen, activeTab, refreshAiRuntime]);
+  }, [panelOpen, activeTab, refreshAiRuntime, refreshDialogueHistory]);
 
   const switchSkin = useCallback(async (skinId: string, speakReaction = true) => {
     const skin = SKIN_MAP[skinId];
@@ -474,6 +523,7 @@ export function App() {
         if (manifest.gradio_endpoint) setColabEndpoint(manifest.gradio_endpoint);
       }
       if (info) setApiInfo(info);
+      await syncCustomVoicePack();
 
       let initSkin = 'Skin_08_Reboot_Default';
       if (saved) {
@@ -651,7 +701,7 @@ export function App() {
       voice.stop();
       engine.dispose();
     };
-  }, [switchSkin, triggerExpression, triggerMotion, toggleProp, handleSpeak, showTimedBubble]);
+  }, [switchSkin, triggerExpression, triggerMotion, toggleProp, handleSpeak, showTimedBubble, syncCustomVoicePack]);
 
   // Sync detached Electron floating speech bubble window (floats snugly ABOVE/BESIDE Kurisu's head — never covers her face!)
   useEffect(() => {
@@ -1456,8 +1506,29 @@ export function App() {
                 </div>
                 {telemetryPreview && <div className="telemetry-box" style={{ marginBottom: 6 }}>{telemetryPreview}</div>}
 
-                <div className="section-label">3. 语音合成方案（3 档可选 · 离线兜底）</div>
+                <div className="section-label">3. 台词匹配策略 & 语音合成方案</div>
                 <div className="ai-card">
+                  <div className="ai-preset-caption">大模型选词策略（解决每次台词不同导致无法对上原声）：</div>
+                  <div className="ai-btn-row" style={{ marginTop: 0, marginBottom: 7 }}>
+                    <button
+                      className={`chip-btn ${aiCfg.voiceSelectionMode !== 'free_create' ? 'active' : ''}`}
+                      onClick={() => patchAiCfg({ voiceSelectionMode: 'prefer_voiced' })}
+                    >
+                      优先选已配音台词 (音字一致)
+                    </button>
+                    <button
+                      className={`chip-btn ${aiCfg.voiceSelectionMode === 'free_create' ? 'active' : ''}`}
+                      onClick={() => patchAiCfg({ voiceSelectionMode: 'free_create' })}
+                    >
+                      自由创作新台词 (沉淀语料)
+                    </button>
+                  </div>
+                  <div className="ai-spec-note" style={{ marginTop: 0, marginBottom: 8 }}>
+                    {aiCfg.voiceSelectionMode === 'free_create'
+                      ? '当前为【自由创作模式】：每次看屏幕都会自由生成新鲜台词并自动记入下方历史，方便先攒一批好文案拿去 Colab 批量合成语音。'
+                      : '当前为【优先原声模式】：看屏幕时会把最贴合场景的已配音台词库（优先您自训语音包 + 120 条原版）发给模型直接点选，命中即 100% 音字一致播原声；遇到特殊新画面仍会自由创作并记入历史。'}
+                  </div>
+
                   <div className="expr-grid">
                     {(
                       [
@@ -1581,6 +1652,207 @@ export function App() {
                       </button>
                     </>
                   )}
+                </div>
+
+                <div className="section-label">
+                  4. 台词历史留存 & 语音语料库（已存 {historyStats.total} 条 · ⭐ {historyStats.starred} · 自训原声 {customVoiceCount}）
+                </div>
+                <div className="ai-card">
+                  <div className="voice-filter-row">
+                    {(
+                      [
+                        ['all', `全部(${historyStats.total})`],
+                        ['observe', `看屏幕(${historyStats.observeCount})`],
+                        ['starred', `⭐待配音(${historyStats.starred})`],
+                        ['unvoiced', `未配音(${historyStats.unvoiced})`],
+                      ] as const
+                    ).map(([fk, fl]) => (
+                      <button
+                        key={fk}
+                        className={`chip-btn ${historyFilter === fk ? 'active' : ''}`}
+                        onClick={() => setHistoryFilter(fk)}
+                      >
+                        {fl}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="ai-btn-row" style={{ marginTop: 4 }}>
+                    <button
+                      className="chip-btn active"
+                      onClick={async () => {
+                        const onlyStarred = historyStats.starred > 0;
+                        const r = await window.christina?.exportTtsCorpus({
+                          onlyStarred,
+                          excludeAlreadyVoiced: true,
+                        });
+                        if (r?.ok) {
+                          setAiStatusMsg(`已导出 ${r.count} 条待配音语料至 ${r.filePath}`);
+                        } else if (!r?.canceled) {
+                          setAiStatusMsg(r?.error || '导出失败');
+                        }
+                      }}
+                    >
+                      {historyStats.starred > 0 ? `导出 ⭐ 收藏(${historyStats.starred})` : '导出未配音语料'}
+                    </button>
+                    <button
+                      className="chip-btn"
+                      onClick={async () => {
+                        const dir = await window.christina?.pickDirectory({
+                          title: '选择批量合成好的红莉栖语音包目录 (含 custom_voices_manifest.json)',
+                        });
+                        if (!dir) return;
+                        const r = await syncCustomVoicePack(dir);
+                        if (r?.ok) {
+                          patchAiCfg({ customVoicePackDir: dir });
+                          setAiStatusMsg(`已导入自定义语音包：${r.count} 条原声，已自动加入大模型优先台词库！`);
+                        } else {
+                          setAiStatusMsg(r?.error || '语音包导入失败');
+                        }
+                      }}
+                    >
+                      导入已合成语音包
+                    </button>
+                  </div>
+                  <div className="ai-btn-row" style={{ marginTop: 5, marginBottom: 6 }}>
+                    <button
+                      className="chip-btn"
+                      onClick={() => window.christina?.openHistoryFolder?.()}
+                    >
+                      打开历史目录
+                    </button>
+                    <button
+                      className="chip-btn"
+                      onClick={async () => {
+                        const r = await window.christina?.clearDialogueHistory?.(true);
+                        await refreshDialogueHistory();
+                        setAiStatusMsg(`已清理 ${r?.removed ?? 0} 条未收藏记录（⭐ 收藏已保留）`);
+                      }}
+                    >
+                      清空未收藏
+                    </button>
+                  </div>
+
+                  {aiCfg.customVoicePackDir && (
+                    <div className="ai-path-hint" style={{ marginBottom: 6 }}>
+                      已载入语音包 ({customVoiceCount} 条): {aiCfg.customVoicePackDir}
+                    </div>
+                  )}
+
+                  <div className="history-list">
+                    {(() => {
+                      const visible = dialogueHistory.filter((item) => {
+                        if (historyFilter === 'observe') return item.source !== 'chat';
+                        if (historyFilter === 'starred') return !!item.starred;
+                        if (historyFilter === 'unvoiced') return !item.voiced;
+                        return true;
+                      });
+                      if (visible.length === 0) {
+                        return (
+                          <div className="ai-path-hint" style={{ textAlign: 'center', padding: '10px 4px' }}>
+                            暂无记录。和红莉栖对话或开启看屏幕观察后，台词会自动按去重次数留存在这里。
+                          </div>
+                        );
+                      }
+                      return visible.map((item) => {
+                        const isEditing = editingHistoryId === item.id;
+                        return (
+                          <div key={item.id} className={`history-item ${item.starred ? 'starred' : ''}`}>
+                            <div className="history-meta-row">
+                              <span className="history-tags">
+                                <span className={`voice-src-tag ${item.voiced ? 'orig' : 'ai'}`}>
+                                  {item.voiced ? '已配音' : '待配音'}
+                                </span>
+                                <span>{item.source === 'chat' ? '对话' : '看屏幕'}</span>
+                                <span>{item.expression}</span>
+                                {item.hitCount > 1 && <span className="history-hit">×{item.hitCount}</span>}
+                                {item.activeApp && <span>· {item.activeApp.slice(0, 14)}</span>}
+                              </span>
+                              <span className="history-actions">
+                                <button
+                                  className={`hist-icon-btn ${item.starred ? 'on' : ''}`}
+                                  title={item.starred ? '取消收藏' : '收藏为待配音语料'}
+                                  onClick={async () => {
+                                    await window.christina?.toggleHistoryStar?.(item.id);
+                                    refreshDialogueHistory();
+                                  }}
+                                >
+                                  {item.starred ? '★' : '☆'}
+                                </button>
+                                <button
+                                  className="hist-icon-btn"
+                                  title="泛化编辑（如去掉具体项目名以便复用）"
+                                  onClick={() => {
+                                    if (isEditing) {
+                                      setEditingHistoryId('');
+                                    } else {
+                                      setEditingHistoryId(item.id);
+                                      setEditJpDraft(item.replyJp || '');
+                                      setEditCnDraft(item.replyCn || '');
+                                    }
+                                  }}
+                                >
+                                  ✎
+                                </button>
+                                <button
+                                  className="hist-icon-btn"
+                                  title="删除此条记录"
+                                  onClick={async () => {
+                                    await window.christina?.deleteHistoryEntry?.(item.id);
+                                    refreshDialogueHistory();
+                                  }}
+                                >
+                                  ✕
+                                </button>
+                              </span>
+                            </div>
+
+                            {isEditing ? (
+                              <div className="history-edit-box">
+                                <input
+                                  className="input-box"
+                                  value={editJpDraft}
+                                  placeholder="日语台词（可泛化去掉具体软件名）"
+                                  onChange={(e) => setEditJpDraft(e.target.value)}
+                                />
+                                <input
+                                  className="input-box"
+                                  style={{ marginTop: 4 }}
+                                  value={editCnDraft}
+                                  placeholder="中文翻译"
+                                  onChange={(e) => setEditCnDraft(e.target.value)}
+                                />
+                                <div className="ai-btn-row" style={{ marginTop: 4 }}>
+                                  <button
+                                    className="chip-btn active"
+                                    onClick={async () => {
+                                      await window.christina?.updateHistoryText?.({
+                                        id: item.id,
+                                        replyJp: editJpDraft,
+                                        replyCn: editCnDraft,
+                                      });
+                                      setEditingHistoryId('');
+                                      refreshDialogueHistory();
+                                    }}
+                                  >
+                                    保存修改
+                                  </button>
+                                  <button className="chip-btn" onClick={() => setEditingHistoryId('')}>
+                                    取消
+                                  </button>
+                                </div>
+                              </div>
+                            ) : (
+                              <>
+                                <div className="voice-row-jp">{item.replyJp}</div>
+                                {item.replyCn && <div className="voice-row-cn">{item.replyCn}</div>}
+                              </>
+                            )}
+                          </div>
+                        );
+                      });
+                    })()}
+                  </div>
                 </div>
 
                 <div className="section-label">外部 Agent 本地控制 API (127.0.0.1)</div>
