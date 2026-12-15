@@ -209,6 +209,19 @@ html, body, #root {
   padding: 10px 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   background: linear-gradient(90deg, rgba(198, 63, 71, 0.22), rgba(255, 159, 56, 0.1));
+  cursor: grab;
+  touch-action: none;
+}
+
+.panel-header:active {
+  cursor: grabbing;
+}
+
+.panel-drag-grip {
+  font-size: 12px;
+  letter-spacing: -1px;
+  color: rgba(255, 159, 56, 0.72);
+  margin-right: 1px;
 }
 
 .panel-title {
@@ -538,4 +551,204 @@ html, body, #root {
 .ai-status-dot.on {
   background: #4ade80;
   box-shadow: 0 0 6px rgba(74, 222, 128, 0.6);
+}
+
+/* Multi-Profile AI Model Manager */
+.ai-profile-toolbar {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 7px;
+}
+
+.ai-profile-toolbar > button {
+  flex: 1;
+}
+
+.ai-profile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 145px;
+  overflow-y: auto;
+  margin-bottom: 8px;
+  padding-right: 2px;
+}
+
+.ai-profile-item {
+  width: 100%;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(14, 16, 24, 0.72);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.ai-profile-item:hover {
+  border-color: var(--nixie);
+}
+
+.ai-profile-item.active {
+  border-color: var(--nixie);
+  background: rgba(198, 63, 71, 0.24);
+  box-shadow: 0 0 10px rgba(255, 159, 56, 0.14);
+}
+
+.ai-profile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ai-profile-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: #f7f4ef;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-profile-badge {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.16);
+  border: 1px solid rgba(74, 222, 128, 0.45);
+}
+
+.ai-profile-meta {
+  margin-top: 2px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.5px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-profile-editor {
+  padding-top: 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ai-profile-name-row {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.ai-profile-name-row .input-box {
+  flex: 1;
+  min-width: 0;
+}
+
+.ai-delete-btn {
+  flex-shrink: 0;
+  padding: 6px 9px;
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
+.ai-delete-btn:hover {
+  background: rgba(220, 38, 38, 0.35);
+  border-color: #ef4444;
+  color: #fff;
+}
+
+.ai-preset-caption {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+/* Smooth Scale Slider + Preset Buttons */
+.scale-control-card {
+  padding: 7px 8px;
+  background: var(--bg-card);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+}
+
+.scale-control-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.scale-control-top input[type='range'] {
+  width: 48%;
+  min-width: 80px;
+}
+
+.scale-pending-tag {
+  font-size: 10px;
+  color: var(--nixie);
+}
+
+.scale-presets {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.scale-presets .chip-btn {
+  flex: 1;
+  padding: 4px 2px;
+  font-size: 10px;
+}
+
+/* Graceful layout when user scales the pet window below 340px wide */
+@media (max-width: 340px) {
+  .control-panel {
+    inset: 4px;
+    border-radius: 12px;
+  }
+
+  .panel-header {
+    padding: 7px 9px;
+  }
+
+  .panel-title {
+    font-size: 11.5px;
+    gap: 5px;
+  }
+
+  .nixie-tag {
+    display: none;
+  }
+
+  .panel-tabs {
+    flex-wrap: wrap;
+    padding: 5px 6px;
+    gap: 3px;
+  }
+
+  .tab-btn {
+    flex: 1 1 30%;
+    padding: 4px 3px;
+    font-size: 10px;
+  }
+
+  .panel-body {
+    padding: 7px 8px;
+  }
+
+  .row-control,
+  .scale-control-top {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .scale-control-top input[type='range'] {
+    width: 100%;
+  }
 }

@@ -138,10 +138,13 @@ export class Live2DEngine {
   }
 
   private getBaseView(): { zoom: number; x: number; y: number } {
+    // Scale vertical framing offset proportionally to canvas CSS height (reference BASE_H = 540)
+    // so resizing the pet window (55%..160%) keeps identical framing without clipping or drift!
+    const hScale = (this.canvas.clientHeight || 540) / 540;
     if (this.viewMode === 'bust') {
-      return { zoom: 1.62, x: 0, y: 248 };
+      return { zoom: 1.62, x: 0, y: 248 * hScale };
     }
-    return { zoom: 0.86, x: 0, y: 42 };
+    return { zoom: 0.86, x: 0, y: 42 * hScale };
   }
 
   setViewMode(mode: 'full' | 'bust'): void {

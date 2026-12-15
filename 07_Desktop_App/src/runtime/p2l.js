@@ -513,16 +513,26 @@ export class P2LPlayer {
     const gl = this.gl;
     this.targetWidth = w;
     this.targetHeight = h;
+    gl.disable(gl.SCISSOR_TEST);
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0, 0, 0, 0);
     const size = (texture) => {
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     };
     size(this.destination);
-    if (this.maskSurface) size(this.maskSurface.texture);
+    if (this.maskSurface) {
+      size(this.maskSurface.texture);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.maskSurface.framebuffer);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
     for (const layer of this.layers) {
       size(layer.texture);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
+      gl.clear(gl.COLOR_BUFFER_BIT);
       layer.used = null;
     }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
   /** Creates a canvas-sized color attachment, or null if the context cannot render into it. */
@@ -534,6 +544,12 @@ export class P2LPlayer {
     gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
     const complete = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    if (complete) {
+      gl.disable(gl.SCISSOR_TEST);
+      gl.viewport(0, 0, this.targetWidth, this.targetHeight);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     if (complete) return { texture, framebuffer };
     gl.deleteFramebuffer(framebuffer);

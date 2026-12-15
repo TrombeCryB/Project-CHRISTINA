@@ -23,6 +23,7 @@ export interface ChristinaBridge {
   startLocalTts: (cfg?: Record<string, unknown>) => Promise<{ ok: boolean; status?: any; error?: string }>;
   stopLocalTts: () => Promise<{ ok: boolean }>;
   getAiTelemetryPreview: () => Promise<{ ok: boolean; telemetry?: any; error?: string }>;
+  testAiConnection: (cfgOverride?: Record<string, unknown>) => Promise<{ ok: boolean; latencyMs: number; model: string; replyJp?: string; replyCn?: string; error?: string }>;
   runAiChat: (req: { userMessage?: string; requestScreen?: boolean; requestTelemetry?: boolean; cfgOverride?: Record<string, unknown> }) => Promise<any>;
   reportStatus: (status: Record<string, unknown>) => void;
   onGlobalCursor: (cb: (pos: { normX: number; normY: number }) => void) => () => void;
@@ -56,6 +57,7 @@ const bridge: ChristinaBridge = {
   startLocalTts: (cfg) => ipcRenderer.invoke('pet:ai-start-local-tts', cfg),
   stopLocalTts: () => ipcRenderer.invoke('pet:ai-stop-local-tts'),
   getAiTelemetryPreview: () => ipcRenderer.invoke('pet:ai-telemetry-preview'),
+  testAiConnection: (cfgOverride) => ipcRenderer.invoke('pet:ai-test-connection', cfgOverride),
   runAiChat: (req) => ipcRenderer.invoke('pet:ai-chat', req),
   reportStatus: (status) => ipcRenderer.send('pet:status-report', status),
   onGlobalCursor: (cb) => {

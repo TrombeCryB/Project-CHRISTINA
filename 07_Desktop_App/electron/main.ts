@@ -118,15 +118,28 @@ function applyWindowSizeForScale(scale: number): void {
   const clamped = Math.max(0.55, Math.min(1.8, scale));
   const w = Math.round(BASE_W * clamped);
   const h = Math.round(BASE_H * clamped);
+  if (w === currentWinW && h === currentWinH) return;
+  const b = win.getBounds();
+  // Anchor bottom-center when scaling and keep inside current display workArea cleanly!
+  const disp = screen.getDisplayMatching(b);
+  const work = disp.workArea;
+  let nx = Math.round(b.x + (b.width - w) / 2);
+  let ny = Math.round(b.y + (b.height - h));
+  nx = Math.max(work.x, Math.min(work.x + work.width - w, nx));
+  ny = Math.max(work.y, Math.min(work.y + work.height - h, ny));
+
   currentWinW = w;
   currentWinH = h;
-  const b = win.getBounds();
-  // Anchor bottom-center when scaling so Kurisu stays planted on desktop edge!
-  const nx = Math.round(b.x + (b.width - w) / 2);
-  const ny = Math.round(b.y + (b.height - h));
+  // Release min/max & resizable constraints before setBounds so macOS Cocoa NEVER clamps or corrupts window geometry!
+  win.setResizable(true);
+  win.setMinimumSize(200, 280);
+  win.setMaximumSize(1800, 2400);
+  win.setBounds({ x: nx, y: ny, width: w, height: h }, false);
   win.setMinimumSize(w, h);
   win.setMaximumSize(w, h);
-  win.setBounds({ x: nx, y: ny, width: w, height: h }, false);
+  win.setResizable(false);
+  settings.x = nx;
+  settings.y = ny;
 }
 
 function createMainWindow(): void {
@@ -524,6 +537,13 @@ function registerIpcAndShortcuts(): void {
     }
     return { ok: true, telemetry: await aiBrain.collectTelemetry() };
   });
+  ipcMain.handle(
+    'pet:ai-test-connection',
+    async (_e, cfgOverride?: Partial<AiBrainConfig>) => {
+      const cfg = { ...settings.aiBrain, ...(cfgOverride || {}) };
+      return aiBrain.testConnection(cfg);
+    },
+  );
   ipcMain.handle(
     'pet:ai-chat',
     async (

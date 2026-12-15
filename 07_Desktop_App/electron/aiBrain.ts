@@ -9,6 +9,18 @@ import fs from 'node:fs';
 import { execFile, spawn, type ChildProcess } from 'node:child_process';
 import { desktopCapturer, powerMonitor } from 'electron';
 
+export interface AiModelProfile {
+  id: string;
+  name: string;
+  providerMode: 'openai_compat' | 'local_gguf';
+  apiBaseUrl: string;
+  apiKey: string;
+  modelName: string;
+  localModelPath: string;
+  localMmprojPath: string;
+  llamaServerPath: string;
+}
+
 export interface AiBrainConfig {
   enabled: boolean;
   providerMode: 'openai_compat' | 'local_gguf';
@@ -25,6 +37,8 @@ export interface AiBrainConfig {
   localTtsWeightDir: string;
   localTtsEndpoint: string;
   localTtsGptSovitsUrl: string;
+  activeProfileId?: string;
+  profiles?: AiModelProfile[];
 }
 
 export const DEFAULT_AI_BRAIN_CONFIG: AiBrainConfig = {
@@ -308,9 +322,10 @@ export class AiBrainManager {
     const telemetry = wantTelemetry ? await this.collectTelemetry() : undefined;
     const screenDataUrl = wantScreen ? await this.captureScreenJpegDataUrl() : null;
 
-    const baseUrl = (
+    const rawBase = (
       cfg.providerMode === 'local_gguf' ? `http://127.0.0.1:${this.llamaPort}/v1` : cfg.apiBaseUrl
-    ).replace(/\/$/, '');
+    ).trim().replace(/\/+$/, '');
+    const baseUrl = rawBase.replace(/\/chat\/completions$/i, '');
     const model = cfg.providerMode === 'local_gguf' ? (cfg.modelName || 'local-gguf') : cfg.modelName;
 
     const contextLines: string[] = [];
@@ -342,14 +357,15 @@ export class AiBrainManager {
     }
 
     let rawContent = '';
-    try {
-      const resp = await fetch(`${baseUrl}/chat/completions`, {
+    let reasoningFallback = '';
+    const postChat = async (targetBase: string) => {
+      return fetch(`${targetBase}/chat/completions`, {
         method: 'POST',
         headers,
         body: JSON.stringify({
           model,
           temperature: 0.7,
-          max_tokens: 260,
+          max_tokens: 1536,
           messages: [
             { role: 'system', content: KURISU_SYSTEM_PROMPT },
             { role: 'user', content: userContent },
@@ -357,6 +373,14 @@ export class AiBrainManager {
         }),
         signal: AbortSignal.timeout(45000),
       });
+    };
+
+    try {
+      let resp = await postChat(baseUrl);
+      // Auto-retry with /v1 if user entered a bare origin (e.g. https://gateway.example.com) and root returned 404
+      if (resp.status === 404 && cfg.providerMode !== 'local_gguf' && !/\/v\d+(\/|$)/i.test(baseUrl)) {
+        resp = await postChat(`${baseUrl}/v1`);
+      }
       if (!resp.ok) {
         const errTxt = await resp.text().catch(() => '');
         return {
@@ -373,7 +397,9 @@ export class AiBrainManager {
         };
       }
       const data = (await resp.json()) as any;
-      rawContent = String(data?.choices?.[0]?.message?.content || '').trim();
+      const msg = data?.choices?.[0]?.message || {};
+      rawContent = String(msg.content || '').trim();
+      reasoningFallback = String(msg.reasoning_content || '').trim();
     } catch (e: any) {
       return {
         ok: false,
@@ -389,16 +415,25 @@ export class AiBrainManager {
       };
     }
 
-    // Parse structured JSON (gracefully handles fenced JSON or plain text fallback)
+    // Parse structured JSON (gracefully handles fenced JSON, reasoning-model fallback, or plain text)
     let parsed: Record<string, string> = {};
-    try {
-      const cleaned = rawContent.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+    const tryParseJson = (src: string) => {
+      if (!src) return;
+      const cleaned = src.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
       const firstBrace = cleaned.indexOf('{');
       const lastBrace = cleaned.lastIndexOf('}');
       if (firstBrace >= 0 && lastBrace > firstBrace) {
         parsed = JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
       }
+    };
+    try {
+      tryParseJson(rawContent);
     } catch {}
+    if (!parsed.replyJp && reasoningFallback) {
+      try {
+        tryParseJson(reasoningFallback);
+      } catch {}
+    }
 
     const expression = VALID_EXPRESSIONS.includes(parsed.expression) ? parsed.expression : 'Smile';
     const motion = VALID_MOTIONS.includes(parsed.motion) ? parsed.motion : 'idle';
@@ -439,6 +474,29 @@ export class AiBrainManager {
       mimeType,
       telemetry,
       usedScreenVision: !!screenDataUrl,
+    };
+  }
+
+  async testConnection(cfg: AiBrainConfig): Promise<{
+    ok: boolean;
+    latencyMs: number;
+    model: string;
+    replyJp?: string;
+    replyCn?: string;
+    error?: string;
+  }> {
+    const t0 = Date.now();
+    const res = await this.runCompanionTurn(
+      { ...cfg, allowScreenVision: false, allowSystemTelemetry: false, ttsMode: 'offline_2009' },
+      { userMessage: '连接测试，请简短打个招呼。', requestScreen: false, requestTelemetry: false },
+    );
+    return {
+      ok: res.ok,
+      latencyMs: Date.now() - t0,
+      model: cfg.providerMode === 'local_gguf' ? (cfg.modelName || 'local-gguf') : cfg.modelName,
+      replyJp: res.replyJp,
+      replyCn: res.replyCn,
+      error: res.error,
     };
   }
 

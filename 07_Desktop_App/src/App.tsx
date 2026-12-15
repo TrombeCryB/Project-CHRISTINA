@@ -5,6 +5,19 @@ import { MotionController } from './engine/motionSystem';
 import { PetStateMachine, type PetStateSnapshot } from './engine/stateMachine';
 import { VoiceEngine, type VoiceEntry } from './engine/voiceEngine';
 import { SKIN_CATALOG, SKIN_MAP, PROP_CATALOG, ALL_MOTIONS, type PropId } from './engine/skinsCatalog';
+import {
+  API_PRESETS,
+  DEFAULT_AI_UI_CFG,
+  type AiBrainUiConfig,
+  normalizeAiConfig,
+  updateAiConfig,
+  selectAiProfile,
+  createAiProfile,
+  duplicateAiProfile,
+  renameAiProfile,
+  deleteAiProfile,
+  formatProfileHost,
+} from './engine/aiProfiles';
 
 const MOTION_LABELS: Record<string, string> = {
   idle: '自然站立',
@@ -30,50 +43,6 @@ const MOTION_LABELS: Record<string, string> = {
 
 type PanelTab = 'skins' | 'expressions' | 'motions' | 'agent' | 'settings';
 
-interface AiBrainUiConfig {
-  enabled: boolean;
-  providerMode: 'openai_compat' | 'local_gguf';
-  apiBaseUrl: string;
-  apiKey: string;
-  modelName: string;
-  localModelPath: string;
-  localMmprojPath: string;
-  llamaServerPath: string;
-  allowScreenVision: boolean;
-  allowSystemTelemetry: boolean;
-  autoObserveIntervalSec: number;
-  ttsMode: 'offline_2009' | 'local_kurisu_weights' | 'colab_gradio';
-  localTtsWeightDir: string;
-  localTtsEndpoint: string;
-  localTtsGptSovitsUrl: string;
-}
-
-const DEFAULT_AI_UI_CFG: AiBrainUiConfig = {
-  enabled: false,
-  providerMode: 'openai_compat',
-  apiBaseUrl: 'http://127.0.0.1:11434/v1',
-  apiKey: '',
-  modelName: 'qwen2.5-vl:7b',
-  localModelPath: '',
-  localMmprojPath: '',
-  llamaServerPath: '',
-  allowScreenVision: false,
-  allowSystemTelemetry: false,
-  autoObserveIntervalSec: 45,
-  ttsMode: 'offline_2009',
-  localTtsWeightDir: '',
-  localTtsEndpoint: 'http://127.0.0.1:38275',
-  localTtsGptSovitsUrl: '',
-};
-
-const API_PRESETS = [
-  { label: 'Ollama 本地', url: 'http://127.0.0.1:11434/v1', model: 'qwen2.5-vl:7b' },
-  { label: 'LM Studio', url: 'http://127.0.0.1:1234/v1', model: 'local-model' },
-  { label: 'OpenAI', url: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
-  { label: 'DeepSeek', url: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
-  { label: 'Gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.5-flash' },
-] as const;
-
 export function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<Live2DEngine | null>(null);
@@ -97,6 +66,7 @@ export function App() {
 
   // User preferences
   const [scale, setScale] = useState(1.0);
+  const [draftScale, setDraftScale] = useState(1.0);
   const [viewMode, setViewMode] = useState<'full' | 'bust'>('full');
   const [showStatusChip, setShowStatusChip] = useState(false);
   const [showQuickPills, setShowQuickPills] = useState(true);
@@ -113,11 +83,12 @@ export function App() {
   const [colabEndpoint, setColabEndpoint] = useState('https://aadcae2b3627ebd152.gradio.live');
 
   // Optional Amadeus AI Brain & 3-Tier TTS state
-  const [aiCfg, setAiCfg] = useState<AiBrainUiConfig>({ ...DEFAULT_AI_UI_CFG });
+  const [aiCfg, setAiCfg] = useState<AiBrainUiConfig>(() => normalizeAiConfig(DEFAULT_AI_UI_CFG));
   const aiCfgRef = useRef<AiBrainUiConfig>(aiCfg);
   aiCfgRef.current = aiCfg;
   const [aiChatInput, setAiChatInput] = useState('');
   const [aiBusy, setAiBusy] = useState(false);
+  const [aiTesting, setAiTesting] = useState(false);
   const [aiStatusMsg, setAiStatusMsg] = useState('');
   const [aiRuntime, setAiRuntime] = useState<{ llamaRunning: boolean; localTtsRunning: boolean }>({
     llamaRunning: false,
@@ -140,9 +111,12 @@ export function App() {
   const [renderStats, setRenderStats] = useState({ fps: 60, meshCount: 0, parameterCount: 0, skinSwitchCount: 0, lastSwitchMs: 0 });
   const [bootError, setBootError] = useState('');
 
-  // Pointer drag state
+  // Pointer drag state (character drag + control panel top-bar drag)
   const dragRef = useRef<{ active: boolean; moved: boolean; lastX: number; lastY: number }>({
     active: false, moved: false, lastX: 0, lastY: 0,
+  });
+  const panelDragRef = useRef<{ active: boolean; pointerId: number }>({
+    active: false, pointerId: -1,
   });
   const bubbleTimerRef = useRef<number | null>(null);
   const autoVoiceRef = useRef(true);
@@ -164,14 +138,81 @@ export function App() {
     }, durationMs);
   }, []);
 
-  const patchAiCfg = useCallback((patch: Partial<AiBrainUiConfig>) => {
+  const commitScale = useCallback((nextScale: number) => {
+    const clamped = Math.round(Math.max(0.55, Math.min(1.6, nextScale)) * 100) / 100;
+    setScale(clamped);
+    setDraftScale(clamped);
+    window.christina?.setWindowScale(clamped);
+  }, []);
+
+  const persistAiCfg = useCallback((updater: (prev: AiBrainUiConfig) => AiBrainUiConfig) => {
     setAiCfg((prev) => {
-      const next = { ...prev, ...patch };
+      const next = updater(prev);
       aiCfgRef.current = next;
       window.christina?.saveSettings({ aiBrain: next });
       return next;
     });
   }, []);
+
+  const patchAiCfg = useCallback(
+    (patch: Partial<AiBrainUiConfig>) => {
+      persistAiCfg((prev) => updateAiConfig(prev, patch));
+    },
+    [persistAiCfg],
+  );
+
+  const handleSelectAiProfile = useCallback(
+    (profileId: string) => {
+      persistAiCfg((prev) => selectAiProfile(prev, profileId));
+      setAiStatusMsg('已切换当前启用的模型配置');
+    },
+    [persistAiCfg],
+  );
+
+  const handleAddAiProfile = useCallback(() => {
+    persistAiCfg((prev) => createAiProfile(prev));
+    setAiStatusMsg('已新增一套模型配置，请填写接口地址与模型名');
+  }, [persistAiCfg]);
+
+  const handleDuplicateAiProfile = useCallback(() => {
+    persistAiCfg((prev) => duplicateAiProfile(prev, prev.activeProfileId));
+    setAiStatusMsg('已复制当前配置（保留地址与 Key，可直接修改模型名）');
+  }, [persistAiCfg]);
+
+  const handleRenameActiveProfile = useCallback(
+    (name: string) => {
+      persistAiCfg((prev) => renameAiProfile(prev, prev.activeProfileId, name));
+    },
+    [persistAiCfg],
+  );
+
+  const handleDeleteAiProfile = useCallback(
+    (profileId: string) => {
+      persistAiCfg((prev) => deleteAiProfile(prev, profileId));
+      setAiStatusMsg('已删除该模型配置');
+    },
+    [persistAiCfg],
+  );
+
+  const handleTestAiConnection = useCallback(async () => {
+    if (aiTesting || aiBusy || !window.christina?.testAiConnection) return;
+    setAiTesting(true);
+    setAiStatusMsg('正在验证当前模型配置连接...');
+    try {
+      const res = await window.christina.testAiConnection(aiCfgRef.current as unknown as Record<string, unknown>);
+      if (res?.ok) {
+        const sec = (res.latencyMs / 1000).toFixed(1);
+        const snippet = res.replyCn || res.replyJp || 'OK';
+        setAiStatusMsg(`✓ 连接成功 (${sec}s) · ${res.model} · 「${snippet.slice(0, 32)}」`);
+      } else {
+        setAiStatusMsg(`✗ 连接失败：${res?.error || '未知错误'}`);
+      }
+    } catch (e: any) {
+      setAiStatusMsg(`✗ 测试异常：${e?.message || String(e)}`);
+    } finally {
+      setAiTesting(false);
+    }
+  }, [aiTesting, aiBusy]);
 
   const refreshAiRuntime = useCallback(async () => {
     const rt = await window.christina?.getAiRuntimeStatus?.().catch(() => null);
@@ -434,7 +475,10 @@ export function App() {
       let initSkin = 'Skin_08_Reboot_Default';
       if (saved) {
         if (typeof saved.skinId === 'string' && SKIN_MAP[saved.skinId]) initSkin = saved.skinId;
-        if (typeof saved.scale === 'number') setScale(saved.scale);
+        if (typeof saved.scale === 'number') {
+          setScale(saved.scale);
+          setDraftScale(saved.scale);
+        }
         if (saved.viewMode === 'full' || saved.viewMode === 'bust') {
           setViewMode(saved.viewMode);
           engine.setViewMode(saved.viewMode);
@@ -442,7 +486,7 @@ export function App() {
         if (typeof saved.showStatusChip === 'boolean') setShowStatusChip(saved.showStatusChip);
         if (typeof saved.showQuickPills === 'boolean') setShowQuickPills(saved.showQuickPills);
         if (saved.aiBrain && typeof saved.aiBrain === 'object') {
-          const mergedAi = { ...DEFAULT_AI_UI_CFG, ...(saved.aiBrain as Partial<AiBrainUiConfig>) };
+          const mergedAi = normalizeAiConfig(saved.aiBrain as Partial<AiBrainUiConfig>);
           setAiCfg(mergedAi);
           aiCfgRef.current = mergedAi;
         }
@@ -676,6 +720,36 @@ export function App() {
     }
   };
 
+  const handlePanelHeaderPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    const target = e.target as HTMLElement;
+    if (target.closest('button, input, select, textarea, a')) return;
+    e.stopPropagation();
+    panelDragRef.current = { active: true, pointerId: e.pointerId };
+    window.christina?.setIgnoreMouseEvents(false);
+    window.christina?.startDrag?.();
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {}
+  };
+
+  const handlePanelHeaderPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!panelDragRef.current.active) return;
+    e.stopPropagation();
+    window.christina?.moveDrag?.();
+  };
+
+  const handlePanelHeaderPointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!panelDragRef.current.active) return;
+    e.stopPropagation();
+    panelDragRef.current.active = false;
+    panelDragRef.current.pointerId = -1;
+    window.christina?.endDrag?.();
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {}
+  };
+
   const handleContextMenu = (e: React.MouseEvent) => {
     e.preventDefault();
     setPanelOpen((o) => !o);
@@ -817,12 +891,25 @@ export function App() {
       {/* Main Control Panel */}
       {panelOpen && (
         <div className="control-panel" onPointerDown={(e) => e.stopPropagation()}>
-          <div className="panel-header">
+          <div
+            className="panel-header"
+            title="按住顶部标题栏可拖动窗口"
+            onPointerDown={handlePanelHeaderPointerDown}
+            onPointerMove={handlePanelHeaderPointerMove}
+            onPointerUp={handlePanelHeaderPointerEnd}
+            onPointerCancel={handlePanelHeaderPointerEnd}
+            onLostPointerCapture={handlePanelHeaderPointerEnd}
+          >
             <div className="panel-title">
+              <span className="panel-drag-grip" aria-hidden="true">⋮⋮</span>
               <span>Project CHRISTINA</span>
               <span className="nixie-tag">1.048596</span>
             </div>
-            <button className="close-btn" onClick={() => setPanelOpen(false)}>
+            <button
+              className="close-btn"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={() => setPanelOpen(false)}
+            >
               ×
             </button>
           </div>
@@ -1072,128 +1159,197 @@ export function App() {
                   {aiStatusMsg && <div className="ai-path-hint">{aiStatusMsg}</div>}
                 </div>
 
-                <div className="section-label">1. 大语言模型 / 本地视觉模型 (LLM / VLM)</div>
+                <div className="section-label">1. 大语言模型 / 本地视觉模型（已保存 {aiCfg.profiles.length} 套 · 点击切换）</div>
                 <div className="ai-card">
-                  <div className="ai-btn-row" style={{ marginTop: 0, marginBottom: 6 }}>
-                    <button
-                      className={`chip-btn ${aiCfg.providerMode === 'openai_compat' ? 'active' : ''}`}
-                      onClick={() => patchAiCfg({ providerMode: 'openai_compat' })}
-                    >
-                      API / Ollama / LM Studio
+                  <div className="ai-profile-toolbar">
+                    <button className="chip-btn active" onClick={handleAddAiProfile}>
+                      + 新增配置
+                    </button>
+                    <button className="chip-btn" onClick={handleDuplicateAiProfile} title="复制当前地址与 Key 以便切换同网关下的其他模型">
+                      复制当前
                     </button>
                     <button
-                      className={`chip-btn ${aiCfg.providerMode === 'local_gguf' ? 'active' : ''}`}
-                      onClick={() => patchAiCfg({ providerMode: 'local_gguf' })}
+                      className="chip-btn"
+                      disabled={aiTesting || aiBusy}
+                      onClick={handleTestAiConnection}
                     >
-                      本地 GGUF 模型导入
+                      {aiTesting ? '测试中...' : '测试连接'}
                     </button>
                   </div>
 
-                  {aiCfg.providerMode === 'openai_compat' ? (
-                    <>
-                      <div className="voice-filter-row">
-                        {API_PRESETS.map((p) => (
+                  <div className="ai-profile-list">
+                    {aiCfg.profiles.map((prof) => {
+                      const isActive = prof.id === aiCfg.activeProfileId;
+                      const meta =
+                        prof.providerMode === 'local_gguf'
+                          ? `本地 GGUF · ${prof.modelName || '未命名'}`
+                          : `${prof.modelName || '未填模型'} · ${formatProfileHost(prof.apiBaseUrl)}`;
+                      return (
+                        <button
+                          key={prof.id}
+                          className={`ai-profile-item ${isActive ? 'active' : ''}`}
+                          onClick={() => handleSelectAiProfile(prof.id)}
+                        >
+                          <div className="ai-profile-row">
+                            <span className="ai-profile-name">
+                              <span className={`ai-status-dot ${isActive ? 'on' : ''}`} />
+                              {prof.name.trim() || '未命名配置'}
+                            </span>
+                            {isActive && <span className="ai-profile-badge">启用中</span>}
+                          </div>
+                          <div className="ai-profile-meta">{meta}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {(() => {
+                    const activeProf =
+                      aiCfg.profiles.find((p) => p.id === aiCfg.activeProfileId) || aiCfg.profiles[0];
+                    return (
+                      <div className="ai-profile-editor">
+                        <div className="ai-profile-name-row">
+                          <input
+                            className="input-box"
+                            placeholder="配置名称 (如 DeepSeek V4 Flash 1017)"
+                            value={activeProf?.name ?? ''}
+                            onChange={(e) => handleRenameActiveProfile(e.target.value)}
+                          />
+                          {aiCfg.profiles.length > 1 && activeProf && (
+                            <button
+                              className="chip-btn ai-delete-btn"
+                              title="删除当前选中的模型配置"
+                              onClick={() => handleDeleteAiProfile(activeProf.id)}
+                            >
+                              删除
+                            </button>
+                          )}
+                        </div>
+
+                        <div className="ai-btn-row" style={{ marginTop: 6, marginBottom: 6 }}>
                           <button
-                            key={p.label}
-                            className="chip-btn"
-                            onClick={() => patchAiCfg({ apiBaseUrl: p.url, modelName: p.model })}
+                            className={`chip-btn ${aiCfg.providerMode === 'openai_compat' ? 'active' : ''}`}
+                            onClick={() => patchAiCfg({ providerMode: 'openai_compat' })}
                           >
-                            {p.label}
+                            API / Ollama / LM Studio
                           </button>
-                        ))}
+                          <button
+                            className={`chip-btn ${aiCfg.providerMode === 'local_gguf' ? 'active' : ''}`}
+                            onClick={() => patchAiCfg({ providerMode: 'local_gguf' })}
+                          >
+                            本地 GGUF 模型导入
+                          </button>
+                        </div>
+
+                        {aiCfg.providerMode === 'openai_compat' ? (
+                          <>
+                            <div className="ai-preset-caption">快速填入当前配置预设（不影响其他已保存配置）：</div>
+                            <div className="voice-filter-row">
+                              {API_PRESETS.map((p) => (
+                                <button
+                                  key={p.label}
+                                  className="chip-btn"
+                                  onClick={() => patchAiCfg({ apiBaseUrl: p.url, modelName: p.model })}
+                                >
+                                  {p.label}
+                                </button>
+                              ))}
+                            </div>
+                            <input
+                              className="input-box"
+                              style={{ marginBottom: 5 }}
+                              placeholder="OpenAI 兼容 Base URL (如 http://127.0.0.1:11434/v1)"
+                              value={aiCfg.apiBaseUrl}
+                              onChange={(e) => patchAiCfg({ apiBaseUrl: e.target.value })}
+                            />
+                            <div className="ai-btn-row" style={{ marginTop: 0 }}>
+                              <input
+                                className="input-box"
+                                placeholder="模型名 (如 deepseek-v4-1-flash-261017)"
+                                value={aiCfg.modelName}
+                                onChange={(e) => patchAiCfg({ modelName: e.target.value })}
+                              />
+                              <input
+                                className="input-box"
+                                type="password"
+                                placeholder="API Key (本地可空)"
+                                value={aiCfg.apiKey}
+                                onChange={(e) => patchAiCfg({ apiKey: e.target.value })}
+                              />
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <div className="ai-btn-row" style={{ marginTop: 0 }}>
+                              <button
+                                className="chip-btn"
+                                onClick={async () => {
+                                  const fp = await window.christina?.pickFile({
+                                    title: '选择本地 GGUF 模型文件',
+                                    filters: [{ name: 'GGUF Models', extensions: ['gguf'] }],
+                                  });
+                                  if (fp) patchAiCfg({ localModelPath: fp });
+                                }}
+                              >
+                                导入模型 (.gguf)
+                              </button>
+                              <button
+                                className="chip-btn"
+                                onClick={async () => {
+                                  const fp = await window.christina?.pickFile({
+                                    title: '选择视觉投影文件 (.mmproj.gguf，可选)',
+                                    filters: [{ name: 'MMProj GGUF', extensions: ['gguf'] }],
+                                  });
+                                  if (fp) patchAiCfg({ localMmprojPath: fp });
+                                }}
+                              >
+                                导入视觉 (.mmproj)
+                              </button>
+                            </div>
+                            <div className="ai-path-hint">
+                              主模型: {aiCfg.localModelPath || '未选择'}
+                              <br />
+                              视觉投影: {aiCfg.localMmprojPath || '未选择（可选，导入后支持看屏幕）'}
+                            </div>
+                            <input
+                              className="input-box"
+                              style={{ marginTop: 5 }}
+                              placeholder="llama-server 可执行路径（留空将自动从 PATH/Homebrew 查找）"
+                              value={aiCfg.llamaServerPath}
+                              onChange={(e) => patchAiCfg({ llamaServerPath: e.target.value })}
+                            />
+                            <div className="ai-btn-row">
+                              <button
+                                className="chip-btn active"
+                                onClick={async () => {
+                                  setAiStatusMsg('正在启动本地 llama-server ...');
+                                  const r = await window.christina?.startLocalLlama(aiCfg as unknown as Record<string, unknown>);
+                                  await refreshAiRuntime();
+                                  setAiStatusMsg(r?.ok ? `本地模型已就绪: ${r.endpoint}` : `启动失败: ${r?.error}`);
+                                }}
+                              >
+                                <span className={`ai-status-dot ${aiRuntime.llamaRunning ? 'on' : ''}`} />
+                                {aiRuntime.llamaRunning ? '本地模型运行中' : '启动本地模型'}
+                              </button>
+                              <button
+                                className="chip-btn"
+                                onClick={async () => {
+                                  await window.christina?.stopLocalLlama();
+                                  await refreshAiRuntime();
+                                  setAiStatusMsg('已停止本地 llama-server');
+                                }}
+                              >
+                                停止
+                              </button>
+                            </div>
+                            <div className="ai-spec-note">
+                              配置要求（可选）：本地运行 7B Q4 文本/视觉模型建议 ≥8GB NVIDIA VRAM 或 ≥16GB Apple Silicon 统一内存（M1/M2/M3/M4 Max 支持 Metal 全 GPU 加速），需安装 llama.cpp (<code>llama-server</code>)。
+                            </div>
+                          </>
+                        )}
                       </div>
-                      <input
-                        className="input-box"
-                        style={{ marginBottom: 5 }}
-                        placeholder="OpenAI 兼容 Base URL (如 http://127.0.0.1:11434/v1)"
-                        value={aiCfg.apiBaseUrl}
-                        onChange={(e) => patchAiCfg({ apiBaseUrl: e.target.value })}
-                      />
-                      <div className="ai-btn-row" style={{ marginTop: 0 }}>
-                        <input
-                          className="input-box"
-                          placeholder="模型名 (如 qwen2.5-vl:7b / gpt-4o-mini)"
-                          value={aiCfg.modelName}
-                          onChange={(e) => patchAiCfg({ modelName: e.target.value })}
-                        />
-                        <input
-                          className="input-box"
-                          type="password"
-                          placeholder="API Key (本地可空)"
-                          value={aiCfg.apiKey}
-                          onChange={(e) => patchAiCfg({ apiKey: e.target.value })}
-                        />
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="ai-btn-row" style={{ marginTop: 0 }}>
-                        <button
-                          className="chip-btn"
-                          onClick={async () => {
-                            const fp = await window.christina?.pickFile({
-                              title: '选择本地 GGUF 模型文件',
-                              filters: [{ name: 'GGUF Models', extensions: ['gguf'] }],
-                            });
-                            if (fp) patchAiCfg({ localModelPath: fp });
-                          }}
-                        >
-                          导入模型 (.gguf)
-                        </button>
-                        <button
-                          className="chip-btn"
-                          onClick={async () => {
-                            const fp = await window.christina?.pickFile({
-                              title: '选择视觉投影文件 (.mmproj.gguf，可选)',
-                              filters: [{ name: 'MMProj GGUF', extensions: ['gguf'] }],
-                            });
-                            if (fp) patchAiCfg({ localMmprojPath: fp });
-                          }}
-                        >
-                          导入视觉 (.mmproj)
-                        </button>
-                      </div>
-                      <div className="ai-path-hint">
-                        主模型: {aiCfg.localModelPath || '未选择'}
-                        <br />
-                        视觉投影: {aiCfg.localMmprojPath || '未选择（可选，导入后支持看屏幕）'}
-                      </div>
-                      <input
-                        className="input-box"
-                        style={{ marginTop: 5 }}
-                        placeholder="llama-server 可执行路径（留空将自动从 PATH/Homebrew 查找）"
-                        value={aiCfg.llamaServerPath}
-                        onChange={(e) => patchAiCfg({ llamaServerPath: e.target.value })}
-                      />
-                      <div className="ai-btn-row">
-                        <button
-                          className="chip-btn active"
-                          onClick={async () => {
-                            setAiStatusMsg('正在启动本地 llama-server ...');
-                            const r = await window.christina?.startLocalLlama(aiCfg as unknown as Record<string, unknown>);
-                            await refreshAiRuntime();
-                            setAiStatusMsg(r?.ok ? `本地模型已就绪: ${r.endpoint}` : `启动失败: ${r?.error}`);
-                          }}
-                        >
-                          <span className={`ai-status-dot ${aiRuntime.llamaRunning ? 'on' : ''}`} />
-                          {aiRuntime.llamaRunning ? '本地模型运行中' : '启动本地模型'}
-                        </button>
-                        <button
-                          className="chip-btn"
-                          onClick={async () => {
-                            await window.christina?.stopLocalLlama();
-                            await refreshAiRuntime();
-                            setAiStatusMsg('已停止本地 llama-server');
-                          }}
-                        >
-                          停止
-                        </button>
-                      </div>
-                      <div className="ai-spec-note">
-                        配置要求（可选）：本地运行 7B Q4 文本/视觉模型建议 ≥8GB NVIDIA VRAM 或 ≥16GB Apple Silicon 统一内存（M1/M2/M3/M4 Max 支持 Metal 全 GPU 加速），需安装 llama.cpp (<code>llama-server</code>)。
-                      </div>
-                    </>
-                  )}
+                    );
+                  })()}
                 </div>
 
                 <div className="section-label">2. 隐私与感知授权（默认全部关闭）</div>
@@ -1458,20 +1614,52 @@ export function App() {
                     ))}
                   </div>
                 </div>
-                <div className="row-control">
-                  <span>桌宠缩放 ({Math.round(scale * 100)}%)</span>
-                  <input
-                    type="range"
-                    min={0.55}
-                    max={1.6}
-                    step={0.05}
-                    value={scale}
-                    onChange={(e) => {
-                      const s = Number(e.target.value);
-                      setScale(s);
-                      window.christina?.setWindowScale(s);
-                    }}
-                  />
+                <div className="scale-control-card">
+                  <div className="scale-control-top">
+                    <span>
+                      桌宠缩放 ({Math.round(draftScale * 100)}%)
+                      {Math.abs(draftScale - scale) > 0.001 && <span className="scale-pending-tag"> · 松手生效</span>}
+                    </span>
+                    <input
+                      type="range"
+                      min={0.55}
+                      max={1.6}
+                      step={0.05}
+                      value={draftScale}
+                      onChange={(e) => setDraftScale(Number(e.target.value))}
+                      onPointerUp={(e) => commitScale(Number((e.currentTarget as HTMLInputElement).value))}
+                      onKeyUp={(e) => commitScale(Number((e.currentTarget as HTMLInputElement).value))}
+                      onBlur={(e) => {
+                        const val = Number(e.currentTarget.value);
+                        if (Math.abs(val - scale) > 0.001) commitScale(val);
+                      }}
+                    />
+                  </div>
+                  <div className="scale-presets">
+                    <button
+                      className="chip-btn"
+                      title="缩小 10%"
+                      onClick={() => commitScale(scale - 0.1)}
+                    >
+                      −
+                    </button>
+                    {([0.75, 1.0, 1.25, 1.5] as const).map((preset) => (
+                      <button
+                        key={preset}
+                        className={`chip-btn ${Math.abs(scale - preset) < 0.03 ? 'active' : ''}`}
+                        onClick={() => commitScale(preset)}
+                      >
+                        {Math.round(preset * 100)}%
+                      </button>
+                    ))}
+                    <button
+                      className="chip-btn"
+                      title="放大 10%"
+                      onClick={() => commitScale(scale + 0.1)}
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
                 <div className="row-control">
                   <span>语音音量 ({Math.round(volume * 100)}%)</span>
