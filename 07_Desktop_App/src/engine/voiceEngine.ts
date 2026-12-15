@@ -59,6 +59,8 @@ export class VoiceEngine {
   private activeEntry: VoiceEntry | null = null;
   private speaking = false;
   private startedAt = 0;
+  private playSeq = 0;
+  private fallbackTimer: ReturnType<typeof setTimeout> | null = null;
   private muted = false;
   private volume = 0.88;
   private smoothOpen = 0;
@@ -133,9 +135,20 @@ export class VoiceEngine {
     }
   }
 
-  stop(): void {
+  isSpeaking(): boolean {
+    return this.speaking;
+  }
+
+  stop(silent = false): void {
+    if (this.fallbackTimer !== null) {
+      clearTimeout(this.fallbackTimer);
+      this.fallbackTimer = null;
+    }
+    this.playSeq++;
     if (this.currentEl) {
       try {
+        this.currentEl.onended = null;
+        this.currentEl.onerror = null;
         this.currentEl.pause();
         this.currentEl.currentTime = 0;
         this.currentEl.src = '';
@@ -148,16 +161,25 @@ export class VoiceEngine {
       } catch {}
       this.currentSource = null;
     }
+    const wasSpeaking = this.speaking;
     this.speaking = false;
     this.activeEntry = null;
     this.smoothOpen = 0;
-    this.onStateChange?.({ speaking: false, subtitle: '', subtitleCn: '' });
+    if (!silent && wasSpeaking) {
+      this.onStateChange?.({ speaking: false, subtitle: '', subtitleCn: '' });
+    }
   }
 
-  async playVoiceId(voiceId: string): Promise<boolean> {
+  async playVoiceId(voiceId: string, customSubtitle?: string, customSubtitleCn?: string, customSpeaker?: string): Promise<boolean> {
     const entry = this.voiceMap.get(voiceId);
     if (!entry) return false;
-    return this.playAudioUrl(`./voices/${entry.file}`, entry.subtitle, entry);
+    return this.playAudioUrl(
+      `./voices/${entry.file}`,
+      customSubtitle || entry.subtitle,
+      entry,
+      customSubtitleCn ?? entry.subtitleCn ?? '',
+      customSpeaker ?? entry.speaker,
+    );
   }
 
   async playForExpression(expression: string): Promise<boolean> {
@@ -204,18 +226,37 @@ export class VoiceEngine {
     return chosen;
   }
 
-  async playAudioUrl(url: string, subtitle = '', entry?: VoiceEntry): Promise<boolean> {
-    this.stop();
+  async playAudioUrl(
+    url: string,
+    subtitle = '',
+    entry?: VoiceEntry,
+    subtitleCn?: string,
+    speaker?: string,
+  ): Promise<boolean> {
+    // Silent cleanup prevents a spurious speaking:false callback from clearing/scheduling bubble dismissal
+    this.stop(true);
+    const seq = ++this.playSeq;
     this.activeEntry = entry ?? null;
     this.speaking = true;
     this.startedAt = performance.now();
     this.onStateChange?.({
       speaking: true,
       subtitle: subtitle || entry?.subtitle || '',
-      subtitleCn: entry?.subtitleCn || '',
+      subtitleCn: subtitleCn ?? entry?.subtitleCn ?? '',
       voiceId: entry?.id,
-      speaker: entry?.speaker ?? 'kurisu',
+      speaker: speaker ?? entry?.speaker ?? 'kurisu',
     });
+
+    const scheduleFallbackEnd = (audio: HTMLAudioElement) => {
+      if (this.playSeq !== seq || this.currentEl !== audio || this.fallbackTimer !== null) return;
+      const durMs = Math.max(1200, Math.round((entry?.duration ?? 2.5) * 1000));
+      this.fallbackTimer = setTimeout(() => {
+        this.fallbackTimer = null;
+        if (this.playSeq === seq && this.currentEl === audio) {
+          this.stop();
+        }
+      }, durMs);
+    };
 
     try {
       this.ensureAudioContext();
@@ -236,37 +277,37 @@ export class VoiceEngine {
       }
 
       audio.onended = () => {
-        if (this.currentEl === audio) {
+        if (this.playSeq === seq && this.currentEl === audio) {
           this.stop();
         }
       };
       audio.onerror = () => {
-        if (this.currentEl === audio) {
-          // Run deterministic envelope playback even if audio device is unavailable (headless QA)
-          const durMs = Math.max(1500, (entry?.duration ?? 2.5) * 1000);
-          setTimeout(() => {
-            if (this.currentEl === audio) this.stop();
-          }, durMs);
+        if (this.playSeq === seq && this.currentEl === audio) {
+          // Run deterministic envelope playback for the exact clip duration if audio device fails (headless QA)
+          scheduleFallbackEnd(audio);
         }
       };
 
       await audio.play().catch(() => {
-        // Autoplay or headless fallback: still animate lip-sync via precomputed rms_30fps!
-        const durMs = Math.max(1500, (entry?.duration ?? 2.5) * 1000);
-        setTimeout(() => {
-          if (this.currentEl === audio) this.stop();
-        }, durMs);
+        // Autoplay or headless fallback: still animate lip-sync & hold bubble for exact clip duration
+        scheduleFallbackEnd(audio);
       });
       return true;
     } catch {
-      this.stop();
+      if (this.playSeq === seq) this.stop();
       return false;
     }
   }
 
-  async playBase64Audio(base64Data: string, mimeType = 'audio/mpeg', subtitle = ''): Promise<boolean> {
+  async playBase64Audio(
+    base64Data: string,
+    mimeType = 'audio/mpeg',
+    subtitle = '',
+    subtitleCn = '',
+    speaker?: string,
+  ): Promise<boolean> {
     const dataUrl = base64Data.startsWith('data:') ? base64Data : `data:${mimeType};base64,${base64Data}`;
-    return this.playAudioUrl(dataUrl, subtitle);
+    return this.playAudioUrl(dataUrl, subtitle, undefined, subtitleCn, speaker);
   }
 
   sampleLipSync(dt: number): LipSyncSample {

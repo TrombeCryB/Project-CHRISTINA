@@ -260,9 +260,9 @@ export function App() {
             res.audioBase64,
             res.mimeType || 'audio/wav',
             res.replyJp || res.replyCn || '',
+            res.replyCn || '',
+            res.ttsUsed === 'local_kurisu_weights' ? 'KURISU AI' : 'AMADEUS',
           );
-          if (res.replyCn) setSubtitleCn(res.replyCn);
-          setSpeakerTag(res.ttsUsed === 'local_kurisu_weights' ? 'KURISU AI' : 'AMADEUS');
         } else {
           const played = await voiceRef.current?.playBySituation(
             res.fallbackVoiceTag || 'curious',
@@ -398,6 +398,10 @@ export function App() {
 
     const voice = new VoiceEngine((vs) => {
       setIsSpeaking(vs.speaking);
+      if (bubbleTimerRef.current) {
+        window.clearTimeout(bubbleTimerRef.current);
+        bubbleTimerRef.current = null;
+      }
       if (vs.speaking) {
         fsmRef.current.dispatch({ type: 'SPEAK_START' });
         if (vs.subtitle) {
@@ -406,12 +410,10 @@ export function App() {
           setSpeakerTag((vs.speaker || 'kurisu').toUpperCase());
         }
       } else {
+        // Close speech bubble simultaneously with voice playback end
         fsmRef.current.dispatch({ type: 'SPEAK_END' });
-        if (bubbleTimerRef.current) window.clearTimeout(bubbleTimerRef.current);
-        bubbleTimerRef.current = window.setTimeout(() => {
-          setSubtitle('');
-          setSubtitleCn('');
-        }, 1800);
+        setSubtitle('');
+        setSubtitleCn('');
       }
     });
     voiceRef.current = voice;
@@ -557,9 +559,12 @@ export function App() {
           exprCtrlRef.current.setExpression({ primary: payload.expression as ExpressionName });
         }
         if (typeof payload.voiceId === 'string') {
-          voiceRef.current?.playVoiceId(payload.voiceId);
+          voiceRef.current?.playVoiceId(payload.voiceId, payload.text, '', String(payload.title || 'AMADEUS')).then((played) => {
+            if (!played) showTimedBubble(payload.text as string, String(payload.title || 'AMADEUS'), 6500);
+          });
+        } else {
+          showTimedBubble(payload.text, String(payload.title || 'AMADEUS'), 6500);
         }
-        showTimedBubble(payload.text, String(payload.title || 'AMADEUS'), 6500);
       } else if (cmd === 'state') {
         if (typeof payload.agentStatus === 'string') {
           const eff = fsmRef.current.dispatch({ type: 'AGENT_EVENT', status: payload.agentStatus as any });
@@ -812,7 +817,18 @@ export function App() {
 
       {/* Anime Speech Bubble */}
       {(subtitle || bootError) && !panelOpen && (
-        <div className="speech-bubble" onClick={() => voiceRef.current?.stop()}>
+        <div
+          className="speech-bubble"
+          onClick={() => {
+            voiceRef.current?.stop();
+            if (bubbleTimerRef.current) {
+              window.clearTimeout(bubbleTimerRef.current);
+              bubbleTimerRef.current = null;
+            }
+            setSubtitle('');
+            setSubtitleCn('');
+          }}
+        >
           <div className="speech-header">
             <span>MAKISE KURISU</span>
             <span className="speech-badge">{bootError ? 'ERROR' : speakerTag}</span>
