@@ -529,6 +529,15 @@ export function App() {
     const unsubLock = window.christina?.onClickThroughChanged((locked) => setClickThroughLocked(locked));
     const unsubStatusChip = window.christina?.onStatusChipChanged((visible) => setShowStatusChip(visible));
     const unsubQuickPills = window.christina?.onQuickPillsChanged?.((visible) => setShowQuickPills(visible));
+    const unsubBubbleDismiss = window.christina?.onBubbleDismissed?.(() => {
+      voiceRef.current?.stop();
+      if (bubbleTimerRef.current) {
+        window.clearTimeout(bubbleTimerRef.current);
+        bubbleTimerRef.current = null;
+      }
+      setSubtitle('');
+      setSubtitleCn('');
+    });
     const unsubAgent = window.christina?.onAgentCommand(({ cmd, payload }) => {
       if (cmd === 'expression' && typeof payload.expression === 'string') {
         triggerExpression(
@@ -632,11 +641,26 @@ export function App() {
       unsubLock?.();
       unsubStatusChip?.();
       unsubQuickPills?.();
+      unsubBubbleDismiss?.();
       unsubAgent?.();
+      window.christina?.updateBubble?.({ visible: false, text: '' });
       voice.stop();
       engine.dispose();
     };
   }, [switchSkin, triggerExpression, triggerMotion, toggleProp, handleSpeak, showTimedBubble]);
+
+  // Sync detached Electron floating speech bubble window (floats ABOVE/BESIDE Kurisu's head — never covers her face!)
+  useEffect(() => {
+    const text = bootError || subtitle;
+    window.christina?.updateBubble?.({
+      visible: Boolean(text && !panelOpen),
+      text,
+      textCn: bootError ? '' : subtitleCn,
+      tag: bootError ? 'ERROR' : speakerTag,
+      isError: Boolean(bootError),
+      viewMode,
+    });
+  }, [subtitle, subtitleCn, speakerTag, bootError, panelOpen, viewMode]);
 
   // Precision click-through: ignore mouse when pointer is over transparent canvas area
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -815,8 +839,8 @@ export function App() {
         ))}
       </div>
 
-      {/* Anime Speech Bubble */}
-      {(subtitle || bootError) && !panelOpen && (
+      {/* In-window Speech Bubble (only used in browser fallback when detached Electron bubble window is unavailable; anchored at bottom so it never covers Kurisu's head) */}
+      {!window.christina?.updateBubble && (subtitle || bootError) && !panelOpen && (
         <div
           className="speech-bubble"
           onClick={() => {

@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import { execFile } from 'node:child_process';
 import { LocalAgentApiServer } from './apiServer';
 import { AiBrainManager, DEFAULT_AI_BRAIN_CONFIG, type AiBrainConfig } from './aiBrain';
+import { computeBubbleBounds } from './bubbleLayout';
 
 interface PersistedSettings {
   x?: number;
@@ -52,8 +53,29 @@ const DEFAULT_SETTINGS: PersistedSettings = {
 
 const BASE_W = 460;
 const BASE_H = 660;
+const BUBBLE_WIDTH = 316;
 
 let win: BrowserWindow | null = null;
+let bubbleWin: BrowserWindow | null = null;
+let bubbleReady = false;
+let bubbleSeq = 0;
+let bubbleMeasuredHeight = 110;
+let bubbleState: {
+  visible: boolean;
+  text: string;
+  textCn: string;
+  tag: string;
+  isError: boolean;
+  viewMode: 'full' | 'bust';
+} = {
+  visible: false,
+  text: '',
+  textCn: '',
+  tag: 'KURISU',
+  isError: false,
+  viewMode: 'full',
+};
+let pendingBubblePayload: { text: string; textCn: string; tag: string; isError: boolean; seq: number } | null = null;
 let tray: Tray | null = null;
 let apiServer: LocalAgentApiServer | null = null;
 const aiBrain = new AiBrainManager();
@@ -155,6 +177,95 @@ function resolveWindowIconPath(): string | undefined {
   return undefined;
 }
 
+function ensureBubbleWindow(): BrowserWindow {
+  if (bubbleWin && !bubbleWin.isDestroyed()) return bubbleWin;
+  bubbleReady = false;
+  bubbleWin = new BrowserWindow({
+    width: BUBBLE_WIDTH,
+    height: bubbleMeasuredHeight,
+    show: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    frame: false,
+    hasShadow: false,
+    resizable: false,
+    focusable: false,
+    skipTaskbar: true,
+    alwaysOnTop: settings.alwaysOnTop,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      backgroundThrottling: false,
+    },
+  });
+
+  if (process.platform === 'darwin') {
+    bubbleWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    bubbleWin.setAlwaysOnTop(settings.alwaysOnTop, 'floating');
+  }
+
+  bubbleWin.webContents.on('did-finish-load', () => {
+    bubbleReady = true;
+    if (pendingBubblePayload && bubbleWin && !bubbleWin.isDestroyed()) {
+      const payload = pendingBubblePayload;
+      pendingBubblePayload = null;
+      bubbleWin.webContents.send('bubble:render', payload);
+    }
+  });
+
+  bubbleWin.on('closed', () => {
+    bubbleWin = null;
+    bubbleReady = false;
+  });
+
+  const devUrl = process.env.CHRISTINA_DEV_URL;
+  if (devUrl) {
+    bubbleWin.loadURL(`${devUrl.replace(/\/$/, '')}/bubble.html`);
+  } else {
+    const distBubble = path.join(__dirname, '../dist/bubble.html');
+    const pubBubble = path.join(__dirname, '../public/bubble.html');
+    bubbleWin.loadFile(fs.existsSync(distBubble) ? distBubble : pubBubble);
+  }
+  return bubbleWin;
+}
+
+function hideBubbleWindow(): void {
+  if (bubbleWin && !bubbleWin.isDestroyed() && bubbleWin.isVisible()) {
+    bubbleWin.hide();
+  }
+}
+
+function repositionBubbleWindow(showIfActive = false): void {
+  if (!win || win.isDestroyed() || !bubbleWin || bubbleWin.isDestroyed()) return;
+  if (!bubbleState.visible || !win.isVisible()) {
+    hideBubbleWindow();
+    return;
+  }
+  const petBounds = win.getBounds();
+  const workArea = screen.getDisplayMatching(petBounds).workArea;
+  const layout = computeBubbleBounds(
+    petBounds,
+    workArea,
+    BUBBLE_WIDTH,
+    bubbleMeasuredHeight,
+    bubbleState.viewMode,
+  );
+  bubbleWin.setResizable(true);
+  bubbleWin.setBounds({ x: layout.x, y: layout.y, width: layout.width, height: layout.height }, false);
+  bubbleWin.setResizable(false);
+  bubbleWin.setIgnoreMouseEvents(settings.clickThroughLocked, { forward: true });
+  if (bubbleReady) {
+    bubbleWin.webContents.send('bubble:placement', {
+      placement: layout.placement,
+      tailOffsetPx: layout.tailOffsetPx,
+    });
+  }
+  if (showIfActive && !bubbleWin.isVisible()) {
+    bubbleWin.showInactive();
+  }
+}
+
 function applyWindowSizeForScale(scale: number): void {
   if (!win || win.isDestroyed()) return;
   const clamped = Math.max(0.55, Math.min(1.8, scale));
@@ -182,6 +293,7 @@ function applyWindowSizeForScale(scale: number): void {
   win.setResizable(false);
   settings.x = nx;
   settings.y = ny;
+  if (bubbleState.visible) repositionBubbleWindow(false);
 }
 
 function createMainWindow(): void {
@@ -256,12 +368,25 @@ function createMainWindow(): void {
     const b = win.getBounds();
     settings.x = b.x;
     settings.y = b.y;
+    if (bubbleState.visible) repositionBubbleWindow(false);
     if (saveMoveTimer) clearTimeout(saveMoveTimer);
     saveMoveTimer = setTimeout(() => saveSettings(), 220);
   });
 
+  win.on('hide', () => {
+    hideBubbleWindow();
+  });
+
+  win.on('show', () => {
+    if (bubbleState.visible) repositionBubbleWindow(true);
+  });
+
   win.on('closed', () => {
     win = null;
+    if (bubbleWin && !bubbleWin.isDestroyed()) {
+      bubbleWin.destroy();
+    }
+    bubbleWin = null;
   });
 
   // Global mouse gaze polling (30 Hz) — works even when click-through is enabled!
@@ -480,6 +605,7 @@ function registerIpcAndShortcuts(): void {
     const nx = Math.round(dragAnchor.winX + (pt.x - dragAnchor.cursorX));
     const ny = Math.round(dragAnchor.winY + (pt.y - dragAnchor.cursorY));
     win.setBounds({ x: nx, y: ny, width: currentWinW, height: currentWinH }, false);
+    if (bubbleState.visible) repositionBubbleWindow(false);
   });
 
   ipcMain.on('pet:drag-end', () => {
@@ -495,6 +621,7 @@ function registerIpcAndShortcuts(): void {
     if (!win || win.isDestroyed()) return;
     const b = win.getBounds();
     win.setBounds({ x: Math.round(b.x + dx), y: Math.round(b.y + dy), width: currentWinW, height: currentWinH }, false);
+    if (bubbleState.visible) repositionBubbleWindow(false);
   });
 
   ipcMain.on('pet:set-scale', (_e, scale: number) => {
@@ -507,6 +634,7 @@ function registerIpcAndShortcuts(): void {
     settings.alwaysOnTop = !!onTop;
     saveSettings();
     if (win && !win.isDestroyed()) win.setAlwaysOnTop(settings.alwaysOnTop, 'floating');
+    if (bubbleWin && !bubbleWin.isDestroyed()) bubbleWin.setAlwaysOnTop(settings.alwaysOnTop, 'floating');
     rebuildTrayMenu();
   });
 
@@ -523,6 +651,60 @@ function registerIpcAndShortcuts(): void {
   ipcMain.on('pet:status-report', (_e, status: Record<string, unknown>) => {
     latestRendererStatus = { ...latestRendererStatus, ...status, updatedAt: Date.now() };
     apiServer?.broadcast('status', latestRendererStatus);
+  });
+
+  // Detached floating speech bubble IPC (floats cleanly ABOVE/BESIDE Kurisu's head — never covers her face!)
+  ipcMain.on(
+    'pet:bubble-update',
+    (
+      _e,
+      st: { visible: boolean; text: string; textCn?: string; tag?: string; isError?: boolean; viewMode?: 'full' | 'bust' },
+    ) => {
+      const text = (st?.text || '').trim();
+      const visible = !!st?.visible && text.length > 0;
+      bubbleState = {
+        visible,
+        text,
+        textCn: (st?.textCn || '').trim(),
+        tag: st?.tag || 'KURISU',
+        isError: !!st?.isError,
+        viewMode: st?.viewMode === 'bust' ? 'bust' : 'full',
+      };
+      if (!visible || !win || win.isDestroyed() || !win.isVisible()) {
+        pendingBubblePayload = null;
+        hideBubbleWindow();
+        return;
+      }
+      const bw = ensureBubbleWindow();
+      const payload = {
+        text: bubbleState.text,
+        textCn: bubbleState.textCn,
+        tag: bubbleState.tag,
+        isError: bubbleState.isError,
+        seq: ++bubbleSeq,
+      };
+      if (bubbleReady) {
+        bw.webContents.send('bubble:render', payload);
+      } else {
+        pendingBubblePayload = payload;
+      }
+    },
+  );
+
+  ipcMain.on('bubble:measured', (_e, data: { height: number; seq: number }) => {
+    if (!bubbleState.visible || (typeof data?.seq === 'number' && data.seq !== bubbleSeq)) return;
+    const h = Math.max(68, Math.min(280, Math.ceil(Number(data?.height) || 110)));
+    bubbleMeasuredHeight = h;
+    repositionBubbleWindow(true);
+  });
+
+  ipcMain.on('bubble:dismissed', () => {
+    bubbleState.visible = false;
+    pendingBubblePayload = null;
+    hideBubbleWindow();
+    if (win && !win.isDestroyed()) {
+      win.webContents.send('pet:bubble-dismissed');
+    }
   });
 
   ipcMain.handle('pet:get-settings', () => settings);
@@ -623,6 +805,9 @@ function registerIpcAndShortcuts(): void {
       win.setIgnoreMouseEvents(settings.clickThroughLocked, { forward: true });
       win.webContents.send('pet:click-through-changed', settings.clickThroughLocked);
     }
+    if (bubbleWin && !bubbleWin.isDestroyed()) {
+      bubbleWin.setIgnoreMouseEvents(settings.clickThroughLocked, { forward: true });
+    }
     rebuildTrayMenu();
   });
 }
@@ -713,6 +898,8 @@ app.whenReady().then(async () => {
 app.on('will-quit', async () => {
   globalShortcut.unregisterAll();
   if (cursorTimer) clearInterval(cursorTimer);
+  if (bubbleWin && !bubbleWin.isDestroyed()) bubbleWin.destroy();
+  bubbleWin = null;
   aiBrain.dispose();
   await apiServer?.stop();
 });

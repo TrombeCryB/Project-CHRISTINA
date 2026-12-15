@@ -26,6 +26,12 @@ export interface ChristinaBridge {
   testAiConnection: (cfgOverride?: Record<string, unknown>) => Promise<{ ok: boolean; latencyMs: number; model: string; replyJp?: string; replyCn?: string; error?: string }>;
   runAiChat: (req: { userMessage?: string; requestScreen?: boolean; requestTelemetry?: boolean; cfgOverride?: Record<string, unknown> }) => Promise<any>;
   reportStatus: (status: Record<string, unknown>) => void;
+  updateBubble: (state: { visible: boolean; text: string; textCn?: string; tag?: string; isError?: boolean; viewMode?: 'full' | 'bust' }) => void;
+  dismissBubble: () => void;
+  reportBubbleHeight: (height: number, seq: number) => void;
+  onBubbleDismissed: (cb: () => void) => () => void;
+  onBubbleRender: (cb: (payload: { text: string; textCn?: string; tag?: string; isError?: boolean; seq: number }) => void) => () => void;
+  onBubblePlacement: (cb: (info: { placement: string; tailOffsetPx: number }) => void) => () => void;
   onGlobalCursor: (cb: (pos: { normX: number; normY: number }) => void) => () => void;
   onAgentCommand: (cb: (msg: { cmd: string; payload: Record<string, unknown> }) => void) => () => void;
   onToggleControls: (cb: () => void) => () => void;
@@ -60,6 +66,24 @@ const bridge: ChristinaBridge = {
   testAiConnection: (cfgOverride) => ipcRenderer.invoke('pet:ai-test-connection', cfgOverride),
   runAiChat: (req) => ipcRenderer.invoke('pet:ai-chat', req),
   reportStatus: (status) => ipcRenderer.send('pet:status-report', status),
+  updateBubble: (state) => ipcRenderer.send('pet:bubble-update', state),
+  dismissBubble: () => ipcRenderer.send('bubble:dismissed'),
+  reportBubbleHeight: (height, seq) => ipcRenderer.send('bubble:measured', { height, seq }),
+  onBubbleDismissed: (cb) => {
+    const listener = () => cb();
+    ipcRenderer.on('pet:bubble-dismissed', listener);
+    return () => ipcRenderer.removeListener('pet:bubble-dismissed', listener);
+  },
+  onBubbleRender: (cb) => {
+    const listener = (_e: unknown, payload: { text: string; textCn?: string; tag?: string; isError?: boolean; seq: number }) => cb(payload);
+    ipcRenderer.on('bubble:render', listener);
+    return () => ipcRenderer.removeListener('bubble:render', listener);
+  },
+  onBubblePlacement: (cb) => {
+    const listener = (_e: unknown, info: { placement: string; tailOffsetPx: number }) => cb(info);
+    ipcRenderer.on('bubble:placement', listener);
+    return () => ipcRenderer.removeListener('bubble:placement', listener);
+  },
   onGlobalCursor: (cb) => {
     const listener = (_e: unknown, pos: { normX: number; normY: number }) => cb(pos);
     ipcRenderer.on('pet:global-cursor', listener);

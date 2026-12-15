@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CHRISTINA Speech Bubble</title>
+    <style>
+      :root {
+        --bg-glass: rgba(16, 17, 24, 0.94);
+        --border-nixie: rgba(255, 166, 62, 0.52);
+        --nixie: #ff9f38;
+        --text-main: #f8f6f2;
+        --text-cn: #b5bccf;
+      }
+
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent !important;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      }
+
+      .wrap {
+        position: relative;
+        width: 100%;
+        padding: 8px 10px 14px;
+      }
+
+      .wrap.place-left {
+        padding: 8px 14px 8px 8px;
+      }
+
+      .wrap.place-right {
+        padding: 8px 8px 8px 14px;
+      }
+
+      .wrap.place-bottom {
+        padding: 8px 10px;
+      }
+
+      .bubble {
+        position: relative;
+        background: var(--bg-glass);
+        border: 1px solid var(--border-nixie);
+        border-radius: 13px;
+        padding: 9px 12px;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 14px rgba(255, 159, 56, 0.16);
+        cursor: pointer;
+        max-height: 248px;
+        overflow-y: auto;
+        animation: popIn 0.16s ease-out;
+      }
+
+      @keyframes popIn {
+        from { opacity: 0; transform: translateY(4px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 5px;
+        font-size: 10.5px;
+        letter-spacing: 0.08em;
+        color: var(--nixie);
+        font-weight: 700;
+      }
+
+      .badge {
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: rgba(255, 159, 56, 0.16);
+        border: 1px solid rgba(255, 159, 56, 0.45);
+        font-size: 10px;
+      }
+
+      .text-jp {
+        font-size: 13px;
+        line-height: 1.48;
+        color: var(--text-main);
+        word-break: break-word;
+      }
+
+      .text-cn {
+        margin-top: 4px;
+        font-size: 11px;
+        line-height: 1.4;
+        color: var(--text-cn);
+        word-break: break-word;
+      }
+
+      /* Crisp speech pointer pointing toward Kurisu */
+      .tail {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: var(--bg-glass);
+        border-right: 1px solid var(--border-nixie);
+        border-bottom: 1px solid var(--border-nixie);
+        pointer-events: none;
+        display: none;
+      }
+
+      .wrap.place-top .tail {
+        display: block;
+        bottom: 9px;
+        left: var(--tail-offset, 50%);
+        transform: translateX(-50%) rotate(45deg);
+      }
+
+      .wrap.place-left .tail {
+        display: block;
+        right: 9px;
+        top: var(--tail-offset, 34px);
+        transform: translateY(-50%) rotate(-45deg);
+      }
+
+      .wrap.place-right .tail {
+        display: block;
+        left: 9px;
+        top: var(--tail-offset, 34px);
+        transform: translateY(-50%) rotate(135deg);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="wrap" class="wrap place-top">
+      <div id="bubble" class="bubble" title="点击关闭并停止语音">
+        <div class="header">
+          <span>MAKISE KURISU</span>
+          <span id="badge" class="badge">KURISU</span>
+        </div>
+        <div id="textJp" class="text-jp"></div>
+        <div id="textCn" class="text-cn" style="display: none;"></div>
+      </div>
+      <div class="tail"></div>
+    </div>
+
+    <script>
+      const wrap = document.getElementById('wrap');
+      const bubble = document.getElementById('bubble');
+      const badge = document.getElementById('badge');
+      const textJp = document.getElementById('textJp');
+      const textCn = document.getElementById('textCn');
+
+      bubble.addEventListener('click', () => {
+        window.christina?.dismissBubble?.();
+      });
+
+      function applyPayload(data) {
+        badge.textContent = (data.isError ? 'ERROR' : (data.tag || 'KURISU')).toUpperCase();
+        textJp.textContent = data.text || '';
+        if (data.textCn && !data.isError) {
+          textCn.textContent = data.textCn;
+          textCn.style.display = 'block';
+        } else {
+          textCn.textContent = '';
+          textCn.style.display = 'none';
+        }
+        // Re-trigger subtle animation on new line
+        bubble.style.animation = 'none';
+        void bubble.offsetWidth;
+        bubble.style.animation = '';
+
+        requestAnimationFrame(() => {
+          const h = Math.ceil(wrap.getBoundingClientRect().height);
+          window.christina?.reportBubbleHeight?.(h, data.seq || 0);
+        });
+      }
+
+      function applyPlacement(info) {
+        wrap.className = 'wrap place-' + (info.placement || 'top');
+        if (typeof info.tailOffsetPx === 'number') {
+          wrap.style.setProperty('--tail-offset', info.tailOffsetPx + 'px');
+        }
+      }
+
+      window.christina?.onBubbleRender?.(applyPayload);
+      window.christina?.onBubblePlacement?.(applyPlacement);
+    </script>
+  </body>
+</html>

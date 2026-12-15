@@ -73,11 +73,13 @@ html, body, #root {
 
 .speech-bubble {
   position: absolute;
-  top: 6px;
+  bottom: 10px;
   left: 50%;
   transform: translateX(-50%);
-  max-width: 92%;
+  max-width: 94%;
   min-width: 190px;
+  max-height: 36%;
+  overflow-y: auto;
   background: var(--bg-glass);
   border: 1px solid var(--border-nixie);
   border-radius: 13px;
