@@ -38,6 +38,7 @@
   "build": {
     "appId": "org.steinsgate.project-christina",
     "productName": "Project CHRISTINA - Makise Kurisu",
+    "icon": "build/icon.png",
     "directories": {
       "output": "../10_Deliverables/electron-dist"
     },
@@ -53,6 +54,7 @@
       }
     ],
     "mac": {
+      "icon": "build/icon.icns",
       "category": "public.app-category.entertainment",
       "target": [
         {
@@ -71,6 +73,7 @@
       "identity": null
     },
     "win": {
+      "icon": "build/icon.ico",
       "target": [
         {
           "target": "nsis",

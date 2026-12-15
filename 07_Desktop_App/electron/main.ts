@@ -96,21 +96,63 @@ function saveSettings(): void {
   } catch {}
 }
 
+function loadRetinaIcon(baseName: string, template: boolean): Electron.NativeImage | null {
+  const dirs = [
+    path.join(__dirname, '../dist/icons'),
+    path.join(__dirname, '../public/icons'),
+  ];
+  for (const dir of dirs) {
+    const p1x = path.join(dir, `${baseName}.png`);
+    if (!fs.existsSync(p1x)) continue;
+    const img = nativeImage.createEmpty();
+    img.addRepresentation({ scaleFactor: 1.0, buffer: fs.readFileSync(p1x) });
+    const p2x = path.join(dir, `${baseName}@2x.png`);
+    if (fs.existsSync(p2x)) {
+      img.addRepresentation({ scaleFactor: 2.0, buffer: fs.readFileSync(p2x) });
+    }
+    const p3x = path.join(dir, `${baseName}@3x.png`);
+    if (fs.existsSync(p3x)) {
+      img.addRepresentation({ scaleFactor: 3.0, buffer: fs.readFileSync(p3x) });
+    }
+    if (template) img.setTemplateImage(true);
+    return img;
+  }
+  return null;
+}
+
 function createTrayIcon(): Electron.NativeImage {
-  // Prefer Kurisu thumbnail for crisp tray icon on macOS/Windows
+  // macOS: Apple-native monochrome Template silhouette (Future Gadget Lab Pin badge, crisp @1x/@2x/@3x)
+  // Auto-renders pure white in Dark Mode and pure black in Light Mode via NSStatusBar Template semantics.
+  if (process.platform === 'darwin') {
+    const macTemplate = loadRetinaIcon('trayTemplate', true);
+    if (macTemplate) return macTemplate;
+  } else {
+    // Windows/Linux: crisp full-color official STEINS;GATE Makise Kurisu icon
+    const winTray = loadRetinaIcon('tray-win', false);
+    if (winTray) return winTray;
+  }
   const candidates = [
     path.join(__dirname, '../dist/thumbnails/Skin_08_Reboot_Default.png'),
     path.join(__dirname, '../public/thumbnails/Skin_08_Reboot_Default.png'),
-    path.join(__dirname, '../dist/thumbnails/Skin_00_Default.png'),
-    path.join(__dirname, '../public/thumbnails/Skin_00_Default.png'),
   ];
   for (const p of candidates) {
     if (fs.existsSync(p)) {
-      const img = nativeImage.createFromPath(p).resize({ width: 22, height: 22 });
-      return img;
+      return nativeImage.createFromPath(p).resize({ width: 22, height: 22 });
     }
   }
   return nativeImage.createEmpty();
+}
+
+function resolveWindowIconPath(): string | undefined {
+  const candidates = [
+    path.join(__dirname, '../build/icon.png'),
+    path.join(__dirname, '../dist/icons/tray-win@2x.png'),
+    path.join(__dirname, '../public/icons/tray-win@2x.png'),
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) return p;
+  }
+  return undefined;
 }
 
 function applyWindowSizeForScale(scale: number): void {
@@ -164,11 +206,19 @@ function createMainWindow(): void {
     y = work.y + work.height - h - 12;
   }
 
+  const windowIcon = resolveWindowIconPath();
+  if (process.platform === 'darwin' && !app.isPackaged && windowIcon && app.dock) {
+    try {
+      app.dock.setIcon(windowIcon);
+    } catch {}
+  }
+
   win = new BrowserWindow({
     x,
     y,
     width: w,
     height: h,
+    icon: windowIcon,
     transparent: true,
     backgroundColor: '#00000000',
     frame: false,
